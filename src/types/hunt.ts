@@ -10,6 +10,7 @@ export interface TreasureHuntAttempt {
     startedAt: Date;
     completedAt?: Date;
     status: HuntStatus;
+    treasureHunt: TreasureHunt;
 }
 
 export interface TreasureHunt {
@@ -21,3 +22,4 @@ export interface TreasureHunt {
     treasureHuntAttempts: TreasureHuntAttempt[];
     riddles: Riddle[];
 }
+
