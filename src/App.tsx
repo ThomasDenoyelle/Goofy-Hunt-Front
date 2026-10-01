@@ -1,16 +1,11 @@
 import './App.css'
-import TreasureHuntCard from './components/hunt/TreasureHuntCard'
+import TreasureHuntList from './components/hunt/TreasureHuntList'
 import { mockTreasureHunts } from './mocks/mockHunts'
 
 function App() {
   return (
     <>
-      {mockTreasureHunts.map((hunt) => (
-          <TreasureHuntCard
-              key={hunt.id}
-              hunt={hunt}
-          />
-      ))}
+      <TreasureHuntList hunts={mockTreasureHunts} />
     </>
   )
 }
