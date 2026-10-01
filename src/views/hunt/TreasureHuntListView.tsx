@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
-import type { TreasureHunt, TreasureHuntAttempt} from "../types/hunt";
-import TreasureHuntList from "../components/hunt/TreasureHuntList";
-import TreasureHuntAttemptList from "../components/hunt/TreasureHuntAttemptList";
+import type { TreasureHunt, TreasureHuntAttempt} from "../../types/hunt";
+import TreasureHuntList from "../../components/hunt/TreasureHuntList";
+import TreasureHuntAttemptList from "../../components/hunt/TreasureHuntAttemptList";
 
 type HuntTab = "ALL" | "IN_PROGRESS" | "COMPLETED";
 
