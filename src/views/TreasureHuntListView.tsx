@@ -1,31 +1,32 @@
 import { useMemo, useState } from "react";
-import type { TreasureHunt, TreasureHuntAttempt } from "../types/hunt";
-import TreasureHuntCard from "../components/hunt/TreasureHuntCard";
+import type { TreasureHunt, TreasureHuntAttempt} from "../types/hunt";
+import TreasureHuntList from "../components/hunt/TreasureHuntList";
+import TreasureHuntAttemptList from "../components/hunt/TreasureHuntAttemptList";
 
 type HuntTab = "ALL" | "IN_PROGRESS" | "COMPLETED";
 
 interface HuntListProps {
-    hunts: (TreasureHunt | TreasureHuntAttempt)[]
+    hunts: TreasureHunt[];
+    huntAttempts: TreasureHuntAttempt[];
 }
 
-export default function TreasureHuntListView({hunts}: HuntListProps) {
+export default function TreasureHuntListView({ hunts, huntAttempts }: HuntListProps) {
     const [activeTab, setActiveTab] = useState<HuntTab>("ALL");
 
-    const filteredHunts = useMemo(() => {
-        const uniqueHunts = [...new Set(hunts)];
-
+    const filteredAttempts = useMemo(() => {
         if (activeTab === "ALL") {
-            return uniqueHunts;
+            return [];
         }
 
-        return uniqueHunts.filter((hunt) => {
-            if ("status" in hunt) {
-                return hunt.status === activeTab;
-            }
-            
-            return false;
-        });
-    }, [hunts, activeTab]);
+        return huntAttempts.filter(
+            (huntAttempt) => huntAttempt.status === activeTab
+        );
+    }, [activeTab, huntAttempts]);
+
+    const isEmpty =
+        activeTab === "ALL"
+            ? hunts.length === 0
+            : filteredAttempts.length === 0;
 
     return (
         <main className="min-h-screen bg-base-200 px-4 py-8">
@@ -41,17 +42,15 @@ export default function TreasureHuntListView({hunts}: HuntListProps) {
                 </h1>
             </header>
 
-            {/* TABS */}
-            <div className="flex justify-center mb-8">
-                <div role="tablist" className="tabs tabs-boxed">
-
+            <div className="w-full px-4">
+                {/* TABS */}
+                <div className="mb-4 flex w-full rounded-xl bg-grey-custom p-1.5">
                     <button
                         type="button"
-                        role="tab"
-                        className={`tab ${
+                        className={`tab h-auto flex-1 rounded-xl py-1 text-xs font-extrabold uppercase transition-colors ${
                             activeTab === "ALL"
-                                ? "tab-active"
-                                : ""
+                                ? "bg-primary text-white"
+                                : "bg-transparent text-gray-500"
                         }`}
                         onClick={() => setActiveTab("ALL")}
                     >
@@ -60,11 +59,10 @@ export default function TreasureHuntListView({hunts}: HuntListProps) {
 
                     <button
                         type="button"
-                        role="tab"
-                        className={`tab ${
+                        className={`tab h-auto flex-1 rounded-xl py-1 text-xs font-extrabold uppercase transition-colors ${
                             activeTab === "IN_PROGRESS"
-                                ? "tab-active"
-                                : ""
+                                ? "bg-primary text-white"
+                                : "bg-transparent text-gray-500"
                         }`}
                         onClick={() => setActiveTab("IN_PROGRESS")}
                     >
@@ -73,55 +71,47 @@ export default function TreasureHuntListView({hunts}: HuntListProps) {
 
                     <button
                         type="button"
-                        role="tab"
-                        className={`tab ${
+                        className={`tab h-auto flex-1 rounded-[10px] py-[11px] text-xs font-extrabold uppercase transition-colors ${
                             activeTab === "COMPLETED"
-                                ? "tab-active"
-                                : ""
+                                ? "bg-primary text-white"
+                                : "bg-transparent text-gray-500"
                         }`}
                         onClick={() => setActiveTab("COMPLETED")}
                     >
-                        Fini
+                        Terminées
                     </button>
-
                 </div>
-            </div>
 
-            {/* LISTE */}
-            <section className="flex flex-wrap justify-center gap-6">
+                {/* LISTE */}
+                <section className="flex w-full flex-col gap-4">
+                    {isEmpty ? (
+                        <div className="w-full">
+                            <div className="card w-full bg-base-100 shadow-xl">
+                                <div className="card-body items-center text-center">
+                                    <i className="fa-solid fa-map text-4xl text-primary"></i>
 
-                {filteredHunts.length === 0 ? (
-                    <div className="flex w-full justify-center">
-                        <div className="card bg-base-100 shadow-xl">
-                            <div className="card-body items-center text-center">
+                                    <h2 className="card-title">
+                                        Aucune chasse
+                                    </h2>
 
-                                <i className="fa-solid fa-map text-4xl text-primary"></i>
-
-                                <h2 className="card-title">
-                                    Aucune chasse
-                                </h2>
-
-                                <p className="text-base-content/70">
-                                    Il n'y a aucune chasse dans cette
-                                    catégorie.
-                                </p>
-
+                                    <p className="text-base-content/70">
+                                        Il n'y a aucune chasse dans cette catégorie.
+                                    </p>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                ) : (
-                    filteredHunts.map((hunt) => (
-                        <TreasureHuntCard
-                            key={hunt.id}
-                            hunt={hunt}
-                        />
-                    ))
-                )}
+                    ) : (
+                        <div className="flex w-full flex-col gap-4">
+                            {activeTab === "ALL" ? (
+                                <TreasureHuntList hunts={hunts} />
+                            ) : (
+                                <TreasureHuntAttemptList hunts={filteredAttempts} />
+                            )}
+                        </div>
+                    )}
+                </section>
 
-            </section>
-
+            </div>
         </main>
     );
-
-    
 }
