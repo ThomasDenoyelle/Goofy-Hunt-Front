@@ -1,5 +1,5 @@
 import type { TreasureHunt, TreasureHuntAttempt } from "../types/hunt";
-import type { MultipleChoicesRiddle, QrCodeRiddle, TextFieldRiddle } from "../types/riddle";
+import type { MultipleChoicesRiddle, QrCodeRiddle, RiddleAttempt, TextFieldRiddle } from "../types/riddle";
 import type { Review } from "../types/review";
 import type { Team } from "../types/team";
 import type { User } from "../types/user";
@@ -31,23 +31,6 @@ const mockReviews: Review[] = [
         rating: 4,
         comment: "Très sympa, surtout les énigmes avec les QR codes.",
         reviewer: mockUser,
-    },
-];
-
-
-const mockAttempts: TreasureHuntAttempt[] = [
-    {
-        id: 1,
-        totalTime: 1240,
-        startedAt: new Date("2026-09-28T14:00:00"),
-        completedAt: new Date("2026-09-28T14:20:40"),
-        status: "COMPLETED",
-    },
-    {
-        id: 2,
-        totalTime: 430,
-        startedAt: new Date("2026-09-30T16:00:00"),
-        status: "IN_PROGRESS",
     },
 ];
 
@@ -116,6 +99,24 @@ const riddle3: QrCodeRiddle = {
     qrCodeValue: "REIMS-HUNT-003",
 };
 
+const riddleAttempt1: RiddleAttempt = {
+    id: 1,
+    answer: "Place du Parvis",
+    isValid: false,
+    riddle: riddle1,
+    startedAt: new Date("2026-09-28T14:08:00"),
+};
+
+// Tentative pour l'énigme 2
+const riddleAttempt2: RiddleAttempt = {
+    id: 2,
+    answer: "1211",
+    isValid: true,
+    riddle: riddle2,
+    startedAt: new Date("2026-09-28T14:14:00"),
+    finishedAt: new Date("2026-09-28T14:15:00")
+};
+
 
 
 export const mockHunt: TreasureHunt = {
@@ -125,7 +126,7 @@ export const mockHunt: TreasureHunt = {
         "Parcourez le centre-ville de Reims et résolvez différentes énigmes pour terminer cette chasse au trésor.",
     createdBy: mockTeam,
     reviews: mockReviews,
-    treasureHuntAttempts: mockAttempts,
+    treasureHuntAttempts: [],
     riddles: [
         riddle1,
         riddle2,
@@ -133,6 +134,30 @@ export const mockHunt: TreasureHunt = {
     ],
 };
 
+
+export const mockAttempts: TreasureHuntAttempt[] = [
+    {
+        id: 1,
+        totalTime: 1240,
+        startedAt: new Date("2026-09-28T14:00:00"),
+        completedAt: new Date("2026-09-28T14:20:40"),
+        status: "COMPLETED",
+        treasureHunt: mockHunt,
+    },
+    {
+        id: 2,
+        totalTime: 430,
+        startedAt: new Date("2026-09-30T16:00:00"),
+        status: "IN_PROGRESS",
+        treasureHunt: mockHunt,
+        riddleAttempts: [riddleAttempt1, riddleAttempt2]
+
+    },
+];
+
+
+
+mockHunt.treasureHuntAttempts = mockAttempts;
 
 riddle1.treasureHunt = mockHunt;
 riddle2.treasureHunt = mockHunt;
@@ -157,7 +182,10 @@ export const mockTreasureHunts: TreasureHunt[] = [
             },
         ],
         treasureHuntAttempts: [],
-        riddles: [],
+        riddles: [
+            riddle1,
+            riddle2,
+        ],
     },
 
     {
@@ -168,6 +196,6 @@ export const mockTreasureHunts: TreasureHunt[] = [
         createdBy: mockTeam,
         reviews: [],
         treasureHuntAttempts: [],
-        riddles: [],
+        riddles: [riddle1],
     },
 ];
