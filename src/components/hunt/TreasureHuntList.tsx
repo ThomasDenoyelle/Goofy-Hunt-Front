@@ -7,13 +7,13 @@ interface HuntListProps {
 
 export default function TreasureHuntList({hunts}: HuntListProps) {
     return (
-        <>
+        <div className="flex w-full flex-col gap-4">
             {hunts.map((hunt) => (
                 <TreasureHuntCard
                     key={hunt.id}
                     hunt={hunt}
                 />
             ))}
-        </>
+        </div>
     )
 }
