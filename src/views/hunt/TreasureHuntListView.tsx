@@ -52,57 +52,10 @@ export default function TreasureHuntListView() {
         );
     }, [activeTab, huntAttempts]);
 
-
     const isEmpty =
         activeTab === "ALL"
             ? hunts.length === 0
             : filteredAttempts.length === 0;
-
-    if (loading) {
-        return (
-            <main className="min-h-screen bg-base-200 px-4 py-8">
-                <div className="flex min-h-[60vh] items-center justify-center">
-                    <div className="flex flex-col items-center gap-4">
-                        <span className="loading loading-spinner loading-lg text-primary"></span>
-
-                        <p className="text-base-content/70">
-                            Chargement des chasses...
-                        </p>
-                    </div>
-                </div>
-            </main>
-        );
-    }
-
-    if (error) {
-        return (
-            <main className="min-h-screen bg-base-200 px-4 py-8">
-                <div className="flex min-h-[60vh] items-center justify-center">
-                    <div className="card w-full max-w-md bg-base-100 shadow-xl">
-                        <div className="card-body items-center text-center">
-                            <i className="fa-solid fa-triangle-exclamation text-4xl text-error"></i>
-
-                            <h2 className="card-title">
-                                Oups !
-                            </h2>
-
-                            <p className="text-base-content/70">
-                                {error}
-                            </p>
-
-                            <button
-                                type="button"
-                                className="btn btn-primary mt-2"
-                                onClick={() => window.location.reload()}
-                            >
-                                Réessayer
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </main>
-        );
-    }
 
     return (
         <main className="min-h-screen bg-base-200 px-4 py-8">
@@ -168,7 +121,28 @@ export default function TreasureHuntListView() {
                 {/* LISTE */}
                 <section className="flex w-full flex-col gap-4">
 
-                    {isEmpty ? (
+                    {loading ? (
+
+                        <div className="flex flex-col items-center justify-center py-12">
+                            <span className="loading loading-spinner loading-lg text-primary"></span>
+
+                            <p className="mt-4 text-sm text-base-content/70">
+                                Chargement des chasses...
+                            </p>
+                        </div>
+
+                    ) : error ? (
+
+                        <div className="alert alert-error">
+                            <i className="fa-solid fa-triangle-exclamation"></i>
+
+                            <span>
+                                {error}
+                            </span>
+                        </div>
+
+                    ) : isEmpty ? (
+
                         <div className="w-full">
                             <div className="card w-full bg-base-100 shadow-xl">
                                 <div className="card-body items-center text-center">
