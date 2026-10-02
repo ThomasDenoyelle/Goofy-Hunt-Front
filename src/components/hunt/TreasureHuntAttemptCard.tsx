@@ -1,3 +1,4 @@
+import { Link } from "wouter";
 import type { TreasureHuntAttempt } from "../../types/hunt";
 
 interface HuntCardProps {
@@ -14,45 +15,47 @@ export default function TreasureHuntAttemptCard({ huntAttempt }: HuntCardProps) 
             : 0;
 
     return (
-        <div className="card w-full rounded-xl bg-grey-custom p-4 shadow-sm">
-            <div className="flex gap-3">
-                <div>
-                    <i className="fas fa-map-location-dot rounded-xl bg-primary p-2 text-white"></i>
-                </div>
+        <Link href={`/hunts/${huntAttempt.treasureHunt.id}`}>
+            <div className="card w-full rounded-xl bg-grey-custom p-4 shadow-sm">
+                <div className="flex gap-3">
+                    <div>
+                        <i className="fas fa-map-location-dot rounded-xl bg-primary p-2 text-white"></i>
+                    </div>
 
-                <div className="min-w-0">
-                    <h3 className="font-bold">
-                        {huntAttempt.treasureHunt.title.toUpperCase() ||
-                            "CHASSE"}
-                    </h3>
+                    <div className="min-w-0">
+                        <h3 className="font-bold">
+                            {huntAttempt.treasureHunt.title.toUpperCase() ||
+                                "CHASSE"}
+                        </h3>
 
-                    <p>
-                        De {" "}
-                        <span className="text-secondary">
-                            {huntAttempt.treasureHunt.createdBy.name}
-                        </span>
-                    </p>
-
-                    <p>
-                        {huntAttempt.treasureHunt.description}
-                    </p>
-
-                    <p className="flex items-center gap-3">
-                        <i className="fa-solid fa-puzzle-piece text-secondary"></i>
-                        {riddlesCount} énigmes
-                    </p>
-
-                    {huntAttempt.status === "COMPLETED" ? (
-                        <p className="font-semibold text-secondary">
-                            Terminée
+                        <p>
+                            De {" "}
+                            <span className="text-secondary">
+                                {huntAttempt.treasureHunt.createdBy.name}
+                            </span>
                         </p>
-                    ) : (
-                        <p className="font-semibold">
-                            {progression} % de progression
+
+                        <p>
+                            {huntAttempt.treasureHunt.description}
                         </p>
-                    )}
+
+                        <p className="flex items-center gap-3">
+                            <i className="fa-solid fa-puzzle-piece text-secondary"></i>
+                            {riddlesCount} énigmes
+                        </p>
+
+                        {huntAttempt.status === "COMPLETED" ? (
+                            <p className="font-semibold text-secondary">
+                                Terminée
+                            </p>
+                        ) : (
+                            <p className="font-semibold">
+                                {progression} % de progression
+                            </p>
+                        )}
+                    </div>
                 </div>
             </div>
-        </div>
+        </Link>
     );
 }
