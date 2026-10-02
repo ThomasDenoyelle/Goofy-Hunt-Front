@@ -32,8 +32,20 @@ export default function AuthProvider({children}: AuthProviderProps) {
         setToken(data.token)
     };
 
-    const logout = () => {
-        setToken(null)
+    const logout = async () => {
+        try{
+            await fetch(`${API_URL}/auth/logout`, {
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                method: "POST",
+                credentials: "include"
+            })
+        } catch{
+            console.log("Error when logout")
+        } finally{
+            setToken(null)
+        }
     }
 
     const contextValue: iAuthContext = {
