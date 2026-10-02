@@ -4,6 +4,9 @@ import { useLocation, useRoute } from "wouter";
 import { getHunt } from "../../services/treasureHuntService";
 
 import type { TreasureHunt } from "../../types/hunt";
+import type { Review } from "../../types/review";
+import { getHuntReviews } from "../../services/reviewService";
+import ReviewList from "../../components/review/ReviewList";
 
 export default function TreasureHuntDetailView() {
     const [, setLocation] = useLocation();
@@ -12,14 +15,13 @@ export default function TreasureHuntDetailView() {
 
     const huntId = Number(params?.id);
 
-    const [hunt, setHunt] =
-        useState<TreasureHunt | null>(null);
+    const [hunt, setHunt] = useState<TreasureHunt | null>(null);
 
-    const [loading, setLoading] =
-        useState(true);
+    const [loading, setLoading] = useState(true);
 
-    const [error, setError] =
-        useState<string | null>(null);
+    const [error, setError] = useState<string | null>(null);
+
+    const [reviews, setReviews] = useState<Review[]>([]);
 
     useEffect(() => {
         async function loadHunt() {
@@ -48,6 +50,18 @@ export default function TreasureHuntDetailView() {
                 setLoading(false);
             }
         }
+
+        async function loadReviews() {
+            try {
+                const reviewsData = await getHuntReviews(huntId);
+                console.log("Reviews : ", reviewsData)
+                setReviews(reviewsData);
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        loadReviews();
 
         loadHunt();
     }, [huntId]);
@@ -171,6 +185,8 @@ export default function TreasureHuntDetailView() {
                 </div>
 
             </section>
+
+            <ReviewList reviews={reviews} />
 
 
         </main>
