@@ -20,6 +20,7 @@ export default function AuthProvider({children}: AuthProviderProps) {
                 "Content-Type": "application/json",
             },
             method: "POST",
+            credentials: "include"
         })
 
         if (!response.ok){
