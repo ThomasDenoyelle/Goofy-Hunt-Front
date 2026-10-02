@@ -72,5 +72,9 @@ export default function AuthProvider({children}: AuthProviderProps) {
         refreshToken()
     },[])
 
+    if (isLoading) {
+        return <span className="loading loading-spinner loading-xl"></span>;
+    }
+
     return <AuthContext value={contextValue}>{children}</AuthContext>
 }
