@@ -39,6 +39,7 @@ export default function AuthProvider({children}: AuthProviderProps) {
     const contextValue: iAuthContext = {
         isAuthenticated,
         isLoading,
+        token,
         login,
         logout
     }
