@@ -1,9 +1,9 @@
 import type React from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { iAuthContext } from "../types/auth";
 import { AuthContext } from "./useAuthContext";
 
-const API_URL = "http://127.0.0.1:8000/api";
+const API_URL = "http://127.0.0.1:8000";
 
 interface AuthProviderProps {
     children: React.ReactNode
@@ -11,6 +11,7 @@ interface AuthProviderProps {
 
 export default function AuthProvider({children}: AuthProviderProps) {
     const [token, setToken] = useState<string | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
     const isAuthenticated = token != null;
 
     const login = async (emailInput: string, passwordInput: string) => {
@@ -37,9 +38,38 @@ export default function AuthProvider({children}: AuthProviderProps) {
 
     const contextValue: iAuthContext = {
         isAuthenticated,
+        isLoading,
         login,
         logout
     }
+
+    useEffect(() => {
+        const refreshToken = async () => {
+            try{
+                setIsLoading(true);
+                const response = await fetch(`${API_URL}/auth/refresh`, {
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    method: "POST",
+                    credentials: "include"
+                })
+
+                if (!response.ok){
+                    setToken(null);
+                    return;
+                }
+
+                const data = await response.json();
+                setToken(data.token)
+            } catch{
+                setToken(null);
+            } finally{
+                setIsLoading(false);
+            }
+        }
+        refreshToken()
+    },[])
 
     return <AuthContext value={contextValue}>{children}</AuthContext>
 }
