@@ -1,5 +1,5 @@
 import type { Review } from "./review";
-import type { Riddle } from "./riddle";
+import type { Riddle, RiddleAttempt } from "./riddle";
 import type { Team } from "./team";
 
 export type HuntStatus = "IN_PROGRESS" | "PAUSED" | "COMPLETED"
@@ -10,6 +10,8 @@ export interface TreasureHuntAttempt {
     startedAt: Date;
     completedAt?: Date;
     status: HuntStatus;
+    treasureHunt: TreasureHunt;
+    riddleAttempts?: RiddleAttempt[];
 }
 
 export interface TreasureHunt {
@@ -21,3 +23,4 @@ export interface TreasureHunt {
     treasureHuntAttempts: TreasureHuntAttempt[];
     riddles: Riddle[];
 }
+

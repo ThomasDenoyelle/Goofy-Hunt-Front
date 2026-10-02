@@ -1,0 +1,194 @@
+import { useEffect, useState } from "react";
+import { useLocation, useRoute } from "wouter";
+
+import { getHunt } from "../../services/treasureHuntService";
+
+import type { TreasureHunt } from "../../types/hunt";
+import type { Review } from "../../types/review";
+import { getHuntReviews } from "../../services/reviewService";
+import ReviewList from "../../components/review/ReviewList";
+
+export default function TreasureHuntDetailView() {
+    const [, setLocation] = useLocation();
+
+    const [, params] = useRoute("/hunts/:id");
+
+    const huntId = Number(params?.id);
+
+    const [hunt, setHunt] = useState<TreasureHunt | null>(null);
+
+    const [loading, setLoading] = useState(true);
+
+    const [error, setError] = useState<string | null>(null);
+
+    const [reviews, setReviews] = useState<Review[]>([]);
+
+    useEffect(() => {
+        async function loadHunt() {
+            try {
+                setLoading(true);
+                setError(null);
+
+                const huntData = await getHunt(huntId);
+
+                if (!huntData) {
+                    setError(
+                        "Cette chasse n'existe pas."
+                    );
+
+                    return;
+                }
+
+                setHunt(huntData);
+            } catch (error) {
+                console.error(error);
+
+                setError(
+                    "Impossible de charger la chasse."
+                );
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        async function loadReviews() {
+            try {
+                const reviewsData = await getHuntReviews(huntId);
+                console.log("Reviews : ", reviewsData)
+                setReviews(reviewsData);
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        loadReviews();
+
+        loadHunt();
+    }, [huntId]);
+
+    if (loading) {
+        return (
+            <main className="min-h-screen flex flex-col items-center justify-center gap-3">
+                <span className="loading loading-spinner loading-lg text-secondary"></span>
+
+                <p className="font-bold">
+                    Chargement...
+                </p>
+            </main>
+        );
+    }
+
+    if (error || !hunt) {
+        return (
+            <main className="min-h-screen flex flex-col items-center justify-center text-center px-6 gap-4">
+                <i className="fa-solid fa-circle-exclamation text-4xl text-secondary"></i>
+
+                <h1 className="text-2xl font-black">
+                    Oups !
+                </h1>
+
+                <p className="text-sm font-medium">
+                    {error ?? "Chasse introuvable."}
+                </p>
+
+                <button
+                    type="button"
+                    className="btn btn-secondary rounded-full font-black"
+                    onClick={() => setLocation("/hunts")}
+                >
+                    Retour aux chasses
+                </button>
+            </main>
+        );
+    }
+
+    return (
+        <main className="w-full px-[18px] py-[18px] text-black">
+
+            {/* Retour */}
+            <button
+                type="button"
+                className="btn btn-ghost btn-sm px-0 mb-4 gap-2 font-extrabold"
+                onClick={() => setLocation("/hunts")}
+            >
+                <i className="fa-solid fa-arrow-left"></i>
+                Retour
+            </button>
+
+            <h1 className="text-5xl mb-5">
+                {hunt.title}
+            </h1>
+
+            <p className="text-base-content">
+                {hunt.description}
+            </p>
+
+            <button
+                type="button"
+                className="
+                    w-full
+                    min-h-[58px]
+                    my-[18px]
+                    border-[3px]
+                    border-black
+                    rounded-[30px]
+                    bg-secondary
+                    text-primary-content
+                    text-[20px]
+                    shadow-[0_4px_0_#000]
+                    transition-all
+                    duration-100
+                    active:translate-y-[3px]
+                    active:shadow-[0_1px_0_#000]
+                "
+            >
+                DÉMARRER
+            </button>
+
+            {/* Informations */}
+            <section className="grid grid-cols-2 gap-2.5 my-5">
+
+                <div className="card bg-base-100 border-[3px] border-black rounded-[18px]">
+                    <div className="card-body p-3.5 flex-row items-center gap-2.5">
+
+                        <i className="fa-solid fa-list-check text-xl text-secondary"></i>
+
+                        <div className="flex flex-col">
+                            <strong className="text-xl font-black">
+                                {hunt.riddles?.length ?? 0}
+                            </strong>
+
+                            <span className="text-[11px] font-bold">
+                                Énigmes
+                            </span>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div className="card bg-base-100 border-[3px] border-black rounded-[18px]">
+                    <div className="card-body p-3.5 flex-row items-center gap-2.5">
+
+                        <i className="fa-solid fa-users text-xl text-secondary"></i>
+
+                        <div className="flex flex-col">
+                            <strong className="text-xl font-black">
+                                {hunt.treasureHuntAttempts?.length ?? 0}
+                            </strong>
+
+                            <span className="text-[11px] font-bold">
+                                Participations
+                            </span>
+                        </div>
+
+                    </div>
+                </div>
+
+            </section>
+
+            <ReviewList reviews={reviews} />
+
+
+        </main>
+    );
+}

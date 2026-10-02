@@ -1,12 +1,15 @@
 import './App.css'
-import TreasureHuntList from './components/hunt/TreasureHuntList'
-import { mockTreasureHunts } from './mocks/mockHunts'
+import { Route, Switch } from "wouter";
+
+import TreasureHuntListView from './views/hunt/TreasureHuntListView';
+import TreasureHuntDetailView from './views/hunt/TreasureHuntDetailView';
 
 function App() {
   return (
-    <>
-      <TreasureHuntList hunts={mockTreasureHunts} />
-    </>
+    <Switch>
+        <Route path="/hunts" component={TreasureHuntListView} />
+        <Route path="/hunts/:id" component={TreasureHuntDetailView} />
+    </Switch>
   )
 }
 

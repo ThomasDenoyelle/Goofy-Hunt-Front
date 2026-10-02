@@ -1,0 +1,61 @@
+import { Link } from "wouter";
+import type { TreasureHuntAttempt } from "../../types/hunt";
+
+interface HuntCardProps {
+    huntAttempt: TreasureHuntAttempt;
+}
+
+export default function TreasureHuntAttemptCard({ huntAttempt }: HuntCardProps) {
+    const riddlesCount = huntAttempt.treasureHunt.riddles.length;
+    const attemptsCount = huntAttempt.riddleAttempts?.length ?? 0;
+
+    const progression =
+        riddlesCount > 0
+            ? Math.round((attemptsCount / riddlesCount) * 100)
+            : 0;
+
+    return (
+        <Link href={`/hunts/${huntAttempt.treasureHunt.id}`}>
+            <div className="card w-full rounded-xl bg-grey-custom p-4 shadow-sm">
+                <div className="flex gap-3">
+                    <div>
+                        <i className="fas fa-map-location-dot rounded-xl bg-primary p-2 text-white"></i>
+                    </div>
+
+                    <div className="min-w-0">
+                        <h3 className="font-bold">
+                            {huntAttempt.treasureHunt.title.toUpperCase() ||
+                                "CHASSE"}
+                        </h3>
+
+                        <p>
+                            De {" "}
+                            <span className="text-secondary">
+                                {huntAttempt.treasureHunt.createdBy.name}
+                            </span>
+                        </p>
+
+                        <p>
+                            {huntAttempt.treasureHunt.description}
+                        </p>
+
+                        <p className="flex items-center gap-3">
+                            <i className="fa-solid fa-puzzle-piece text-secondary"></i>
+                            {riddlesCount} énigmes
+                        </p>
+
+                        {huntAttempt.status === "COMPLETED" ? (
+                            <p className="font-semibold text-secondary">
+                                Terminée
+                            </p>
+                        ) : (
+                            <p className="font-semibold">
+                                {progression} % de progression
+                            </p>
+                        )}
+                    </div>
+                </div>
+            </div>
+        </Link>
+    );
+}

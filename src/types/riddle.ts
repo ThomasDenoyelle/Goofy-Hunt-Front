@@ -45,4 +45,5 @@ export interface RiddleAttempt {
     answer: string;
     startedAt: Date;
     finishedAt?: Date;
+    riddle: Riddle;
 }
