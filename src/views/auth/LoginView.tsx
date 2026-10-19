@@ -1,14 +1,18 @@
 import { useState } from "react";
 import useAuthContext from "../../contexts/useAuthContext";
-import { useLocation } from "wouter";
+import { Redirect, useLocation } from "wouter";
 
 
 export default function LoginView() {
     const [emailInput, setEmailInput] = useState<string>("");
     const [passwordInput, setPasswordInput] = useState<string>("");
     const [isLoading, setIsLoading] = useState<boolean>(false);
-    const {login} = useAuthContext();
+    const {login, isAuthenticated} = useAuthContext();
     const [, setLocation] = useLocation();
+
+    if (isAuthenticated) {
+        return <Redirect to="/" replace />;
+    }
 
     async function handleSubmit(event: React.SyntheticEvent): Promise<void> {
         event.preventDefault();
