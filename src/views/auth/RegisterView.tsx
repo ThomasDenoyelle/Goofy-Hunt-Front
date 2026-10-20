@@ -1,0 +1,131 @@
+import { useState } from "react";
+import useAuthContext from "../../contexts/useAuthContext";
+import { Link, Redirect, useLocation } from "wouter";
+import { registerUser } from "../../services/userService";
+
+export default function RegisterView() {
+    const [firstNameInput, setFirstNameInput] = useState<string>("");
+    const [lastNameInput, setLastNameInput] = useState<string>("");
+    const [emailInput, setEmailInput] = useState<string>("");
+    const [passwordInput, setPasswordInput] = useState<string>("");
+    const [isLoading, setIsLoading] = useState<boolean>(false);
+    
+    const { login, isAuthenticated } = useAuthContext();
+    const [, setLocation] = useLocation();
+
+    if (isAuthenticated) {
+        return <Redirect to="/" replace />;
+    }
+
+    async function handleSubmit(event: React.SyntheticEvent): Promise<void> {
+        event.preventDefault();
+        setIsLoading(true);
+
+        try {
+            await registerUser({
+                firstname: firstNameInput,
+                lastname: lastNameInput,
+                email: emailInput,
+                password: passwordInput,
+            });
+            await login(emailInput, passwordInput);
+            setLocation("/");
+        } catch (error) {
+            console.error("Erreur d'inscription", error);
+            alert("Une erreur est survenue lors de l'inscription.");
+        } finally {
+            setIsLoading(false);
+        }
+    }
+
+    return (
+        <div className="min-h-[calc(100vh-5rem)] flex items-center justify-center px-4 py-8">
+            <div className="w-full max-w-6xl">
+                <h1 className="text-4xl md:text-6xl font-black uppercase text-base-content mb-8 tracking-wide">
+                    Création de votre profil
+                </h1>
+
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+                    <div className="md:col-span-7 bg-base-100 border-4 border-secondary rounded-3xl p-6 sm:p-10 shadow-sm">
+                        
+                        <form onSubmit={handleSubmit} className="space-y-6">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-lg font-bold text-secondary mb-1">Prénom</label>
+                                    <input
+                                        type="text"
+                                        required
+                                        placeholder="ex: John"
+                                        className="w-full bg-base-200 border-2 border-secondary/60 rounded-xl px-4 py-2.5 text-base-content placeholder-base-content/50 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition"
+                                        value={firstNameInput}
+                                        onChange={(e) => setFirstNameInput(e.target.value)}
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-lg font-bold text-secondary mb-1">Nom</label>
+                                    <input
+                                        type="text"
+                                        required
+                                        placeholder="ex: Doe"
+                                        className="w-full bg-base-200 border-2 border-secondary/60 rounded-xl px-4 py-2.5 text-base-content placeholder-base-content/50 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition"
+                                        value={lastNameInput}
+                                        onChange={(e) => setLastNameInput(e.target.value)}
+                                    />
+                                </div>
+                            </div>
+
+                            <div>
+                                <label className="block text-lg font-bold text-secondary mb-1">Platypus email</label>
+                                <input
+                                    type="email"
+                                    required
+                                    placeholder="nom.prenom@univ-reims.fr"
+                                    className="w-full bg-base-200 border-2 border-secondary/60 rounded-xl px-4 py-2.5 text-base-content placeholder-base-content/50 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition"
+                                    value={emailInput}
+                                    onChange={(e) => setEmailInput(e.target.value)}
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-lg font-bold text-secondary mb-1">Mot de passe</label>
+                                <input
+                                    type="password"
+                                    required
+                                    placeholder="Votre mot de passe"
+                                    className="w-full bg-base-200 border-2 border-secondary/60 rounded-xl px-4 py-2.5 text-base-content placeholder-base-content/50 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition"
+                                    value={passwordInput}
+                                    onChange={(e) => setPasswordInput(e.target.value)}
+                                />
+                            </div>
+
+                            <div className="pt-2 flex justify-center">
+                                <button
+                                    type="submit"
+                                    disabled={isLoading}
+                                    className="btn btn-secondary text-secondary-content font-bold text-lg px-12 rounded-full border-none shadow-md h-auto py-3 hover:scale-95 transition-transform normal-case disabled:opacity-50"
+                                >
+                                    {isLoading ? "Inscription en cours..." : "S'inscrire"}
+                                </button>
+                            </div>
+
+                            <div className="text-center pt-2">
+                                <Link href="/login" className="text-sm font-bold text-base-content underline hover:opacity-80">
+                                    Vous avez déjà un compte ? Connectez-vous !
+                                </Link>
+                            </div>
+                        </form>
+
+                    </div>
+
+                    <div className="hidden md:flex md:col-span-5 justify-center items-center relative select-none">
+                        <img
+                            src="/img/platypus.png"
+                            alt="Platypus mascot"
+                            className="w-full max-w-sm lg:max-w-md object-contain transform"
+                        />
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}
