@@ -1,6 +1,6 @@
 import { useState } from "react";
 import useAuthContext from "../../contexts/useAuthContext";
-import { Redirect, useLocation } from "wouter";
+import { Link, Redirect, useLocation } from "wouter";
 
 
 export default function LoginView() {
@@ -96,9 +96,9 @@ export default function LoginView() {
                         </div>
 
                         <div className="text-center pt-2">
-                            <a href="" className="text-sm font-bold text-base-content underline hover:opacity-80">
+                            <Link href="/register" className="text-sm font-bold text-base-content underline hover:opacity-80">
                                 Vous n'avez pas de compte ? Créez-en un !
-                            </a>
+                            </Link>
                         </div>
                     </form>
                 </div>
