@@ -3,9 +3,11 @@ import useAuthContext from "../../contexts/useAuthContext";
 export default function LandingView() {
 
     const {isAuthenticated} = useAuthContext();
-    let url = "/login";
+    let loginUrl = "/login";
+    let registerUrl = "/register";
     if (isAuthenticated){
-        url = "/"
+        loginUrl = "/";
+        registerUrl = "/"
     }
 
     return(
@@ -51,7 +53,7 @@ export default function LandingView() {
                     >
 
                         <a
-                            href={url}
+                            href={loginUrl}
                             className="rounded-4xl
                                border-2 border-black
                                bg-yellow-custom
@@ -65,7 +67,7 @@ export default function LandingView() {
                             SE CONNECTER
                         </a>
                         <a
-                            href={url}
+                            href={registerUrl}
                             className="rounded-4xl
                                border-2 border-black
                                bg-yellow-custom
