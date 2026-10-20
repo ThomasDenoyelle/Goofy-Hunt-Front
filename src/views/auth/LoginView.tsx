@@ -86,8 +86,6 @@ export default function LoginView() {
                             />
                         </div>
 
-                        <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}"/>
-
                         <div className="pt-2 flex justify-center">
                             <button
                                 type="submit"
