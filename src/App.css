@@ -1,7 +1,6 @@
 @import "tailwindcss";
-@plugin "daisyui"{
-    themes: goofy --default;
-}
+
+@plugin "daisyui";
 
 @plugin "daisyui/theme" {
     name: "goofy";
@@ -31,7 +30,6 @@
     --color-orange-custom: #FF6200;
     --color-cream-custom: #FDFAE6;
     --color-yellow-custom: #FAD85D;
-    --color-grey-custom: #EDEBDF;
 }
 
 body {
