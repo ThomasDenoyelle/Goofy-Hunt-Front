@@ -10,6 +10,7 @@ import MobileLayout from './components/layout/MobileLayout';
 import LandingView from './views/home/LandingView';
 import useAuthContext from './contexts/useAuthContext';
 import LoginView from './views/auth/LoginView';
+import RegisterView from './views/auth/RegisterView';
 
 const HuntsPage = () => (
   <MobileLayout>
@@ -23,12 +24,6 @@ const CommunityPage = () => (
   </MobileLayout>
 );
 
-const LoginPage = () => (
-  <MobileLayout>
-    <LoginView />
-  </MobileLayout>
-);
-
 const RootRouter = () => {
   const { isAuthenticated } = useAuthContext();
   return isAuthenticated ? <Redirect to="/" replace /> : <Redirect to="/landing" replace />;
@@ -39,7 +34,8 @@ function App() {
     <AuthProvider>
       <Switch>
         <Route path="/landing" component={LandingView} />
-        <Route path="/login" component={LoginPage} />
+        <Route path="/login" component={LoginView} />
+        <Route path="/register" component={RegisterView} />
 
         <ProtectedRoute path="/hunts" component={HuntsPage} />
         <ProtectedRoute path="/hunts/:id" component={TreasureHuntDetailView} />

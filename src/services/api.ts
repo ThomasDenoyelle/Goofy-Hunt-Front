@@ -1,4 +1,4 @@
-const API_URL = "https://localhost:8000/api";
+const API_URL = "http://localhost:8000/api";
 
 export async function apiFetch<T>(
     endpoint: string,

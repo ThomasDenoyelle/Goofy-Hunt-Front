@@ -13,3 +13,34 @@ export async function getUsers(): Promise<User[]> {
     
     return data.member ?? data["hydra:member"] ?? []
 }
+
+export async function registerUser({
+    email,
+    password,
+    firstname,
+    lastname,
+}: {
+    email: string;
+    password: string;
+    firstname: string;
+    lastname: string;
+}): Promise<User> {
+    
+    const data = await apiFetch<User>(
+        "/users",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/ld+json",
+                "Accept": "application/ld+json"
+            },
+            body: JSON.stringify({
+                email: email,
+                password: password,
+                firstname: firstname,
+                lastname: lastname
+            })
+        }
+    )
+    return data;
+}

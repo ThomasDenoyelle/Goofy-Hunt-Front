@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import type { iAuthContext } from "../types/auth";
 import { AuthContext } from "./useAuthContext";
 
-const API_URL = "https://localhost:8000";
+const API_URL = "http://localhost:8000";
 
 interface AuthProviderProps {
     children: React.ReactNode

@@ -1,3 +1,4 @@
+import { Link } from "wouter";
 import useAuthContext from "../../contexts/useAuthContext";
 
 export default function LandingView() {
@@ -52,7 +53,7 @@ export default function LandingView() {
                            sm:flex-row"
                     >
 
-                        <a
+                        <Link
                             href={loginUrl}
                             className="rounded-4xl
                                border-2 border-black
@@ -65,8 +66,8 @@ export default function LandingView() {
                                hover:scale-105"
                         >
                             SE CONNECTER
-                        </a>
-                        <a
+                        </Link>
+                        <Link
                             href={registerUrl}
                             className="rounded-4xl
                                border-2 border-black
@@ -79,7 +80,7 @@ export default function LandingView() {
                                hover:scale-105"
                         >
                             S'INSCRIRE
-                        </a>
+                        </Link>
                     </div>
                 </div>
 
