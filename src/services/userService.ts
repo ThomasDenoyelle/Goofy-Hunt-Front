@@ -78,3 +78,16 @@ export async function setUserAvatar(file: File, token: string): Promise<{avatarN
 
     return response.json();
 }
+
+export async function deleteUserAvatar(token: string): Promise<void> {
+    const response = await fetch(`${API_URL}/me/avatar`, {
+        method: "DELETE",
+        headers: {
+            "Authorization": `Bearer ${token}`,
+        }
+    });
+
+    if (!response.ok) {
+        throw new Error("Erreur lors de la suppression de l'avatar");
+    }
+}
