@@ -113,3 +113,16 @@ export async function updateUserProfile(
 
     return response.json();
 }
+
+export async function deleteUser(userId: number, token: string): Promise<void> {
+    const response = await fetch(`${API_URL}/users/${userId}`, {
+        method: "DELETE",
+        headers: {
+            "Authorization": `Bearer ${token}`,
+        }
+    });
+
+    if (!response.ok) {
+        throw new Error("Erreur lors de la suppression du compte");
+    }
+}
