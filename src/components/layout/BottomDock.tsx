@@ -52,7 +52,14 @@ export default function BottomDock() {
             </Link>
 
             {/*A ajouter le lien vers le profile*/}
-            <div>
+            <Link
+                href="/user/me"
+                className={`flex min-w-23 flex-col items-center gap-1 text-[13px] font-bold no-underline ${
+                    huntsActive
+                        ? "text-base-100"
+                        : "text-base-100"
+                }`}
+            >
                 <span
                     className={`flex h-10 w-10 items-center justify-center rounded-full bg-base-100 text-[17px] ${
                         huntsActive
@@ -64,7 +71,7 @@ export default function BottomDock() {
                 </span>
 
                 <span>Profile</span>
-            </div>
+            </Link>
         </nav>
     );
 }
