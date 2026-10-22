@@ -60,11 +60,19 @@ export default function AuthProvider({children}: AuthProviderProps) {
         }
     }
 
+    const getAvatarUrl = () => {
+        if (currentUser?.avatarName) {
+            return `${API_URL}/uploads/avatars/${currentUser.avatarName}`;
+        }
+        return `${API_URL}/img/default_avatar.png`;
+    };
+
     const contextValue: iAuthContext = {
         isAuthenticated,
         isLoading,
         token,
         currentUser,
+        getAvatarUrl,
         login,
         logout
     }
