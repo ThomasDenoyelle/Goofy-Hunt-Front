@@ -70,7 +70,21 @@ export default function QcmRiddle({
             {/* Validation */}
             <button
                 type="button"
-                className="btn btn-primary w-full rounded-xl font-extrabold"
+                className="
+                    btn 
+                    w-full 
+                    rounded-[13px] 
+                    border-none 
+                    bg-[var(--color-orange)] 
+                    px-4 py-[15px] 
+                    text-[13px] 
+                    font-black 
+                    text-white 
+                    shadow-none 
+                    hover:bg-[var(--color-orange)] 
+                    disabled:cursor-not-allowed 
+                    disabled:opacity-45
+                "
                 disabled={selectedChoice === null}
                 onClick={handleSubmit}
             >
