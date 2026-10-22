@@ -5,11 +5,17 @@ export default function MeProfilView() {
     const { currentUser, getAvatarUrl } = useAuthContext();
 
     const modalRef = useRef<HTMLDialogElement>(null);
+    const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [deleteAvatar, setDeleteAvatar] = useState(false);
 
     const avatarUrl = getAvatarUrl();
 
 
+    const handleAvatarSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        console.log("Mise à jour de l'avatar...", { selectedFile, deleteAvatar });
+        modalRef.current?.close();
+    };
 
     if (!currentUser) return null;
 
@@ -85,7 +91,70 @@ export default function MeProfilView() {
 
             </div>
 
-            
+            <dialog ref={modalRef} id="avatar_modal" className="modal modal-bottom sm:modal-middle">
+                <div className="modal-box bg-base-100 border-2 border-base-300 rounded-3xl p-6 max-w-md shadow-2xl">
+                    <div className="flex items-center justify-between pb-4 border-b border-base-200">
+                        <h3 className="font-extrabold text-2xl uppercase tracking-wide text-base-content">
+                            Photo de profil
+                        </h3>
+                        <button type="button" className="btn btn-sm btn-circle btn-ghost" onClick={() => modalRef.current?.close()}>✕</button>
+                    </div>
+
+                    <form onSubmit={handleAvatarSubmit} className="mt-6 space-y-6">
+                        <div className="flex flex-col items-center">
+                            <div className="avatar">
+                                <div className="w-32 aspect-square rounded-full ring-4 ring-primary ring-offset-4 ring-offset-base-100 shadow-md overflow-hidden">
+                                    <img src={avatarUrl} alt="Avatar actuel" className="w-full h-full object-cover" />
+                                </div>
+                            </div>
+                        </div>
+
+                        {currentUser.avatarName && (
+                            <div className="form-control bg-base-200/60 border border-base-300 rounded-2xl p-3.5">
+                                <label className="label cursor-pointer p-0 flex items-center justify-between gap-4">
+                                    <span className="label-text font-bold text-error flex items-center gap-2">
+                                        <i className="fa-solid fa-trash-can"></i> Supprimer l'avatar actuel
+                                    </span>
+                                    <input 
+                                        type="checkbox" 
+                                        className="checkbox checkbox-error bg-base-300 border-primary border checkbox-md rounded-lg"
+                                        checked={deleteAvatar}
+                                        onChange={(e) => setDeleteAvatar(e.target.checked)}
+                                    />
+                                </label>
+                            </div>
+                        )}
+
+                        <div className="form-control w-full space-y-2">
+                            <label className="label p-0">
+                                <span className="label-text font-bold text-secondary text-base">
+                                    {currentUser.avatarName ? 'Remplacer par une nouvelle image' : 'Choisir une image'}
+                                </span>
+                            </label>
+                            <input 
+                                type="file" 
+                                accept="image/png, image/jpeg, image/webp"
+                                className="file-input file-input-bordered file-input-secondary bg-base-200 w-full rounded-xl transition flex items-center file:h-full file:flex file:items-center file:rounded-xl file:border-none file:px-4 file:font-bold file:mr-4 file:cursor-pointer"
+                                onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
+                            />
+                            <span className="label-text-alt text-base-content/60 text-xs">Formats acceptés : PNG, JPG, WEBP (max 2 Mo)</span>
+                        </div>
+
+                        <div className="modal-action pt-4 border-t border-base-200 flex justify-end gap-3">
+                            <button type="button" className="btn btn-ghost rounded-xl" onClick={() => modalRef.current?.close()}>
+                                Annuler
+                            </button>
+                            <button type="submit" className="btn btn-secondary text-white font-bold px-8 rounded-xl shadow-md hover:scale-105 transition-transform normal-case">
+                                Enregistrer
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <form method="dialog" className="modal-backdrop">
+                    <button>fermer</button>
+                </form>
+            </dialog>
         </div>
     )
 }
