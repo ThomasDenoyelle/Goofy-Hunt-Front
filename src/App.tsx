@@ -11,6 +11,7 @@ import LandingView from './views/home/LandingView';
 import useAuthContext from './contexts/useAuthContext';
 import LoginView from './views/auth/LoginView';
 import RegisterView from './views/auth/RegisterView';
+import TreasureHuntFinishedView from './views/hunt/TreasureHuntFinishedView';
 
 const HuntsPage = () => (
   <MobileLayout>
@@ -23,6 +24,14 @@ const CommunityPage = () => (
     <CommunityView />
   </MobileLayout>
 );
+
+const FinishedHuntPage = () => (
+  <MobileLayout>
+    <TreasureHuntFinishedView />
+  </MobileLayout>
+)
+  
+;
 
 const RootRouter = () => {
   const { isAuthenticated } = useAuthContext();
@@ -40,6 +49,7 @@ function App() {
         <ProtectedRoute path="/hunts" component={HuntsPage} />
         <ProtectedRoute path="/hunts/:id" component={TreasureHuntDetailView} />
         <ProtectedRoute path="/community" component={CommunityPage} />
+        <Route path="/hunts/:id/finished" component={FinishedHuntPage}/>
 
         <Route path="/" component={RootRouter} />
       </Switch>
