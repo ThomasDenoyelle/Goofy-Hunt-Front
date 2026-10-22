@@ -2,6 +2,7 @@ import type React from "react";
 import { useEffect, useState } from "react";
 import type { iAuthContext } from "../types/auth";
 import { AuthContext } from "./useAuthContext";
+import type { User } from "../types/user";
 
 const API_URL = "http://localhost:8000";
 
@@ -12,7 +13,8 @@ interface AuthProviderProps {
 export default function AuthProvider({children}: AuthProviderProps) {
     const [token, setToken] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(true);
-    const isAuthenticated = token != null;
+    const [currentUser, setCurrentUser] = useState< User | null>(null);
+    const isAuthenticated = token != null && currentUser !== null;
 
     const login = async (emailInput: string, passwordInput: string) => {
         const response = await fetch(`${API_URL}/auth`, {
@@ -44,7 +46,7 @@ export default function AuthProvider({children}: AuthProviderProps) {
         } catch{
             console.log("Error when logout")
         } finally{
-            setToken(null)
+            setToken(null);
         }
     }
 
