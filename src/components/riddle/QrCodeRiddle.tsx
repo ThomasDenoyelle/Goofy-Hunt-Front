@@ -186,7 +186,7 @@ export default function QrCodeRiddle({
             ) : (
                 <button
                     type="button"
-                    className="btn w-full rounded-[13px] border-none bg-[var(--color-orange)] px-4 py-[15px] text-[13px] font-black text-white shadow-none hover:bg-[var(--color-orange)]"
+                    className="btn w-full rounded-[13px] border-none bg-orange-custom px-4 py-[15px] text-[13px] font-black text-white shadow-none hover:bg-orange-custom"
                     onClick={handleScan}
                 >
                     <i className="fa-solid fa-camera mr-2" />

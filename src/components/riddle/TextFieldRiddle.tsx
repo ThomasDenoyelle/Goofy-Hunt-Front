@@ -54,7 +54,19 @@ export default function TextFieldRiddle({
                     value={answer}
                     onChange={(event) => setAnswer(event.target.value)}
                     placeholder="Votre réponse..."
-                    className="input h-auto min-h-0 w-full rounded-xl border-2 border-[#d5d2c6] bg-[var(--color-background)] px-[14px] py-[14px] text-[13px] text-[var(--color-black)] outline-none focus:border-[var(--color-orange)] focus:outline-none focus:outline-offset-0"
+                    className="
+                        input 
+                        h-auto 
+                        min-h-0 
+                        w-full 
+                        rounded-xl 
+                        border-2
+                        bg-cream-custom 
+                        px-[14px] py-[14px] 
+                        text-[13px] text-black 
+                        outline-none 
+                        focus:border-orange-custom focus:outline-none focus:outline-offset-0
+                    "
                 />
             </div>
 
