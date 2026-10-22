@@ -35,7 +35,7 @@ export default function AuthProvider({children}: AuthProviderProps) {
         setToken(data.token)
 
         try {
-            const currentUserData = await getMe();
+            const currentUserData = await getMe(data.token);
             setCurrentUser(currentUserData);
         } catch (error) {
             console.error("Erreur lors de la récupération de l'utilisateur", error);
@@ -88,8 +88,8 @@ export default function AuthProvider({children}: AuthProviderProps) {
 
                 const data = await response.json();
                 setToken(data.token)
-
-                const currentUserData = await getMe();
+                
+                const currentUserData = await getMe(data.token);
                 setCurrentUser(currentUserData);
             } catch{
                 setToken(null);
