@@ -1,8 +1,9 @@
 import { useRef, useState } from "react";
 import useAuthContext from "../../contexts/useAuthContext";
+import { setUserAvatar } from "../../services/userService";
 
 export default function MeProfilView() {
-    const { currentUser, getAvatarUrl } = useAuthContext();
+    const { currentUser, getAvatarUrl, token } = useAuthContext();
 
     const modalRef = useRef<HTMLDialogElement>(null);
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -11,10 +12,27 @@ export default function MeProfilView() {
     const avatarUrl = getAvatarUrl();
 
 
-    const handleAvatarSubmit = (e: React.FormEvent) => {
+    const handleAvatarSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        console.log("Mise à jour de l'avatar...", { selectedFile, deleteAvatar });
-        modalRef.current?.close();
+        
+        if (!token) return;
+
+        try {
+            
+            if (selectedFile) {
+                await setUserAvatar(selectedFile, token);
+            } 
+            else {
+                alert("Veuillez sélectionner une image ou cocher la suppression.");
+                return;
+            }
+            
+            modalRef.current?.close();
+            window.location.reload();            
+        } catch (error) {
+            console.error("Erreur d'upload", error);
+            alert("Erreur lors du traitement de l'image.");
+        }
     };
 
     if (!currentUser) return null;
