@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import useAuthContext from "../../contexts/useAuthContext";
-import { setUserAvatar } from "../../services/userService";
+import { deleteUserAvatar, setUserAvatar } from "../../services/userService";
 
 export default function MeProfilView() {
     const { currentUser, getAvatarUrl, token } = useAuthContext();
@@ -18,8 +18,10 @@ export default function MeProfilView() {
         if (!token) return;
 
         try {
-            
-            if (selectedFile) {
+            if (deleteAvatar) {
+                await deleteUserAvatar(token);
+            } 
+            else if (selectedFile) {
                 await setUserAvatar(selectedFile, token);
             } 
             else {
