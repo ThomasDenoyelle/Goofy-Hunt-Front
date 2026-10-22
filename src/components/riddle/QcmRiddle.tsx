@@ -1,8 +1,8 @@
 import { useState } from "react";
-import type { Choice, MultipleChoicesRiddle } from "../../types/riddle";
+import type { Choice, QcmRiddle } from "../../types/riddle";
 
 interface QcmRiddleProps {
-    riddle: MultipleChoicesRiddle;
+    riddle: QcmRiddle;
     onSubmit: (answer: string, isCorrect: boolean) => void;
 }
 
