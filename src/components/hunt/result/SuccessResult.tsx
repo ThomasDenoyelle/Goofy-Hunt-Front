@@ -13,7 +13,7 @@ export default function SuccessResult({
 }: SuccessResultProps) {
 
     return (
-        <section className="relative mx-[14px] my-4 min-h-[calc(100%-30px)] overflow-hidden rounded-[24px] border-[3px] border-black bg-[var(--color-cream-custom)] px-4 pb-[110px] pt-5">
+        <section className="relative mx-[14px] my-4 min-h-[calc(100%-30px)] overflow-hidden rounded-[24px] border-[3px] border-black bg-cream-custom px-4 pb-[110px] pt-5">
             <div className="mt-[15px] text-center">
                 <h1 className="m-0 text-[26px] font-black">
                 RÉSULTAT
@@ -35,7 +35,7 @@ export default function SuccessResult({
             </div>
 
             <div className="mt-5">
-                <h2 className="mb-2 text-[19px] font-black text-[var(--color-orange-custom)]">
+                <h2 className="mb-2 text-[19px] font-black text-orange-custom">
                     Question :
                 </h2>
 
@@ -53,11 +53,11 @@ export default function SuccessResult({
             </div>
 
             <div className="mt-5">
-                <h2 className="mb-2 text-[19px] font-black text-[var(--color-orange-custom)]">
+                <h2 className="mb-2 text-[19px] font-black text-orange-custom">
                     Votre réponse
                 </h2>
 
-                <div className="flex min-h-[42px] items-center rounded-[22px] border-2 border-black bg-[var(--color-cream-custom)] px-[15px] py-[11px] text-[13px] font-extrabold">
+                <div className="flex min-h-[42px] items-center rounded-[22px] border-2 border-black bg-cream-custom px-[15px] py-[11px] text-[13px] font-extrabold">
                     {answer}
                 </div>
             </div>
@@ -65,7 +65,7 @@ export default function SuccessResult({
             <div className="absolute bottom-[14px] left-[14px] right-[14px] grid grid-cols-2 gap-3">
                 <button
                     type="button"
-                    className="btn min-h-[52px] rounded-[28px] border-[3px] border-black bg-[var(--color-cream-custom)] text-sm font-black text-[var(--color-orange)] active:scale-[0.96]"
+                    className="btn min-h-[52px] rounded-[28px] border-[3px] border-black bg-cream-custom text-sm font-black text-orange-custom active:scale-[0.96]"
                 >
                 <i className="fa-solid fa-pause" />
                     PAUSE
@@ -73,7 +73,7 @@ export default function SuccessResult({
 
                 <button
                     type="button"
-                    className="btn min-h-[52px] rounded-[28px] border-[3px] border-black bg-[var(--color-orange-custom)] text-sm font-black text-[var(--color-background)] hover:bg-[var(--color-orange-custom)] active:scale-[0.96]"
+                    className="btn min-h-[52px] rounded-[28px] border-[3px] border-black bg-orange-custom text-sm font-black text-cream-custom hover:bg-orange-custom active:scale-[0.96]"
                 >
                 CONTINUER
                 <i className="fa-solid fa-arrow-right" />
