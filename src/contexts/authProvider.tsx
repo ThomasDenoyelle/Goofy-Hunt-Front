@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import type { iAuthContext } from "../types/auth";
 import { AuthContext } from "./useAuthContext";
 import type { User } from "../types/user";
+import { getMe } from "../services/userService";
 
 const API_URL = "http://localhost:8000";
 
@@ -32,6 +33,14 @@ export default function AuthProvider({children}: AuthProviderProps) {
 
         const data = await response.json();
         setToken(data.token)
+
+        try {
+            const currentUserData = await getMe();
+            setCurrentUser(currentUserData);
+        } catch (error) {
+            console.error("Erreur lors de la récupération de l'utilisateur", error);
+            console.log("Error when settings de current user data");
+        }
     };
 
     const logout = async () => {
@@ -47,6 +56,7 @@ export default function AuthProvider({children}: AuthProviderProps) {
             console.log("Error when logout")
         } finally{
             setToken(null);
+            setCurrentUser(null);
         }
     }
 
