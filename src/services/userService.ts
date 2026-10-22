@@ -91,3 +91,25 @@ export async function deleteUserAvatar(token: string): Promise<void> {
         throw new Error("Erreur lors de la suppression de l'avatar");
     }
 }
+
+export async function updateUserProfile(
+    userId: number, 
+    data: { firstname: string; lastname: string; email: string }, 
+    token: string
+): Promise<User> {
+    const response = await fetch(`${API_URL}/users/${userId}`, {
+        method: "PATCH",
+        headers: {
+            "Content-Type": "application/merge-patch+json",
+            "Accept": "application/ld+json",
+            "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify(data)
+    });
+
+    if (!response.ok) {
+        throw new Error("Erreur lors de la mise à jour du profil");
+    }
+
+    return response.json();
+}
