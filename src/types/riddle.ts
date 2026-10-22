@@ -1,6 +1,6 @@
 import type { TreasureHunt } from "./hunt";
 
-export type RiddleType = "TEXT_FIELD" | "MULTIPLE_CHOICES" | "QR_CODE";
+export type RiddleType = "TEXT_FIELD" | "QCM" | "QR_CODE";
 
 export interface Riddle {
     id: number;
@@ -20,8 +20,8 @@ export interface Choice {
     isTrue: boolean;
 }
 
-export interface MultipleChoicesRiddle extends Riddle {
-    type: "MULTIPLE_CHOICES";
+export interface QcmRiddle extends Riddle {
+    type: "QCM";
     choices: Choice[];
 }
 
@@ -36,7 +36,7 @@ export interface TextFieldRiddle extends Riddle {
 }
 
 
-export type AnyRiddle = MultipleChoicesRiddle | QrCodeRiddle | TextFieldRiddle;
+export type AnyRiddle = QcmRiddle | QrCodeRiddle | TextFieldRiddle;
 
 export interface RiddleAttempt {
     id: number;

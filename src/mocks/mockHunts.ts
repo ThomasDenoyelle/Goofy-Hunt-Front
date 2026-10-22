@@ -1,5 +1,5 @@
 import type { TreasureHunt, TreasureHuntAttempt } from "../types/hunt";
-import type { MultipleChoicesRiddle, QrCodeRiddle, RiddleAttempt, TextFieldRiddle } from "../types/riddle";
+import type { QcmRiddle, QrCodeRiddle, RiddleAttempt, TextFieldRiddle } from "../types/riddle";
 import type { Review } from "../types/review";
 import type { Team } from "../types/team";
 import type { User } from "../types/user";
@@ -50,7 +50,7 @@ const riddle1: TextFieldRiddle = {
     answer: "Place du Parvis",
 };
 
-const riddle2: MultipleChoicesRiddle = {
+const riddle2: QcmRiddle = {
     id: 2,
     question: "Quelle année correspond au début de la construction de la cathédrale ?",
     penaltyValue: 20,
@@ -60,7 +60,7 @@ const riddle2: MultipleChoicesRiddle = {
     placeDescription:
         "Observez la façade de la cathédrale et trouvez l'information demandée.",
     treasureHunt: undefined as unknown as TreasureHunt,
-    type: "MULTIPLE_CHOICES",
+    type: "QCM",
     choices: [
         {
             id: 1,
