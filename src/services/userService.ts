@@ -44,3 +44,11 @@ export async function registerUser({
     )
     return data;
 }
+
+export async function getMe(): Promise<User> {
+    const data = await apiFetch<User>(
+        "/me"
+    )
+    
+    return data;
+}
