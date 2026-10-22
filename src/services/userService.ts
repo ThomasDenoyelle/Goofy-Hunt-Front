@@ -57,3 +57,24 @@ export async function getMe(token: string): Promise<User> {
     
     return data;
 }
+
+const API_URL = "http://localhost:8000/api";
+
+export async function setUserAvatar(file: File, token: string): Promise<{avatarName: string}> {
+    const formData = new FormData();
+    formData.append("avatarFile", file);
+
+    const response = await fetch(`${API_URL}/me/avatar`, {
+        method: "POST",
+        headers: {
+            "Authorization": `Bearer ${token}`,
+        },
+        body: formData
+    });
+
+    if (!response.ok) {
+        throw new Error("Erreur lors de la mise à jour de l'avatar");
+    }
+
+    return response.json();
+}
