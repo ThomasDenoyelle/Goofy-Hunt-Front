@@ -80,7 +80,6 @@ export default function QcmRiddle({
                     text-[13px] 
                     font-black 
                     text-white 
-                    shadow-none 
                     hover:bg-[var(--color-orange)] 
                     disabled:cursor-not-allowed 
                     disabled:opacity-45
