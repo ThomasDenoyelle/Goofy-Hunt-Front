@@ -64,6 +64,7 @@ export default function AuthProvider({children}: AuthProviderProps) {
         isAuthenticated,
         isLoading,
         token,
+        currentUser,
         login,
         logout
     }
@@ -87,8 +88,12 @@ export default function AuthProvider({children}: AuthProviderProps) {
 
                 const data = await response.json();
                 setToken(data.token)
+
+                const currentUserData = await getMe();
+                setCurrentUser(currentUserData);
             } catch{
                 setToken(null);
+                setCurrentUser(null);
             } finally{
                 setIsLoading(false);
             }
