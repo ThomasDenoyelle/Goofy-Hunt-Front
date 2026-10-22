@@ -26,7 +26,10 @@ export default function RiddleRenderer({
 
         case "QR_CODE":
             return (
-                <QrCodeRiddle riddle={riddle} />
+                <QrCodeRiddle
+                    riddle={riddle}
+                    onSubmit={onSubmit}
+                 />
             )
 
         default:
