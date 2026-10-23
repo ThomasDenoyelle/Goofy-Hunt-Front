@@ -15,6 +15,7 @@ import HomeView from './views/home/HomeView';
 import TreasureHuntFinishedView from './views/hunt/TreasureHuntFinishedView';
 import MeProfilView from './views/user/MeProfilView';
 import MeProfilEditView from './views/user/MeProfilEditView';
+import UserProfilView from './views/user/UserProfilView';
 
 const HuntsPage = () => (
   <MobileLayout>
@@ -59,6 +60,12 @@ const ProfileEditPage = () => (
   </MobileLayout>
 );
 
+const UserProfilPage = () => (
+  <MobileLayout>
+    <UserProfilView />
+  </MobileLayout>
+);
+
 
 function App() {
   return (
@@ -73,6 +80,7 @@ function App() {
         <ProtectedRoute path="/user/me/edit" component={ProfileEditPage} />
         <ProtectedRoute path="/hunts" component={HuntsPage} />
         <ProtectedRoute path="/hunts/:id" component={TreasureHuntDetailView} />
+        <ProtectedRoute path="/users/:id" component={UserProfilPage} />
         <ProtectedRoute path="/community" component={CommunityPage} />
         <Route path="/hunts/:id/finished" component={FinishedHuntPage}/>
 
