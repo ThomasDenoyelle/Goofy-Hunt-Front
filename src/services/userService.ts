@@ -52,10 +52,15 @@ export async function getUser(userId: number, token: string): Promise<User> {
                 "Authorization": `Bearer ${token}`
             }
         }
-        
     )
-    
     return data;
+}
+
+export function getPublicAvatarUrl(avatarName?: string | null): string {
+    if (avatarName) {
+        return `http://localhost:8000/uploads/avatars/${avatarName}`;
+    }
+    return "http://localhost:8000/img/default_avatar.png"; 
 }
 
 export async function getMe(token: string): Promise<User> {
