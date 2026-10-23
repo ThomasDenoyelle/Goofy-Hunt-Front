@@ -58,5 +58,27 @@ export default function UserProfilView() {
         );
     }
 
-    
+    if (error || !user) {
+        return (
+            <main className="min-h-screen flex flex-col items-center justify-center text-center px-6 gap-4">
+                <i className="fa-solid fa-circle-exclamation text-4xl text-secondary"></i>
+
+                <h1 className="text-2xl font-black">
+                    Oups !
+                </h1>
+
+                <p className="text-sm font-medium">
+                    {error ?? "Utilisateur introuvable."}
+                </p>
+
+                <button
+                    type="button"
+                    className="btn btn-secondary rounded-full font-black"
+                    onClick={() => setLocation("/community")}
+                >
+                    Retour à la communauté
+                </button>
+            </main>
+        );
+    }
 }
