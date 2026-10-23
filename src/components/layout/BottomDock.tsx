@@ -4,8 +4,8 @@ export default function BottomDock() {
     const [location] = useLocation();
 
     const communityActive = location.startsWith("/community");
-    const huntsActive =
-        location.startsWith("/hunts") || location === "/";
+    const huntsActive = location.startsWith("/hunts") || location === "/";
+    const profilActive = location.startsWith("/user/me") || location === "/";
 
     return (
         <nav className="flex h-23 shrink-0 items-center justify-around bg-primary px-2">
@@ -51,18 +51,17 @@ export default function BottomDock() {
                 <span>Chasses</span>
             </Link>
 
-            {/*A ajouter le lien vers le profile*/}
             <Link
                 href="/user/me"
                 className={`flex min-w-23 flex-col items-center gap-1 text-[13px] font-bold no-underline ${
-                    huntsActive
+                    profilActive
                         ? "text-base-100"
                         : "text-base-100"
                 }`}
             >
                 <span
                     className={`flex h-10 w-10 items-center justify-center rounded-full bg-base-100 text-[17px] ${
-                        huntsActive
+                        profilActive
                             ? "text-secondary"
                             : "text-primary"
                     }`}
