@@ -1,9 +1,10 @@
 import { useRef, useState } from "react";
 import useAuthContext from "../../contexts/useAuthContext";
-import { deleteUserAvatar, setUserAvatar } from "../../services/userService";
+import { deleteUser, deleteUserAvatar, setUserAvatar } from "../../services/userService";
+import { Link } from "wouter";
 
 export default function MeProfilView() {
-    const { currentUser, getAvatarUrl, token } = useAuthContext();
+    const { currentUser, getAvatarUrl, token, logout } = useAuthContext();
 
     const modalRef = useRef<HTMLDialogElement>(null);
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -34,6 +35,21 @@ export default function MeProfilView() {
         } catch (error) {
             console.error("Erreur d'upload", error);
             alert("Erreur lors du traitement de l'image.");
+        }
+    };
+
+    const handleDeleteAccount = async (e: React.FormEvent) => {
+        e.preventDefault();
+        
+        if (!currentUser || !token) return;
+        
+        try {
+            await deleteUser(currentUser.id, token);
+            await logout();
+            window.location.assign("/")
+        } catch (error) {
+            console.error("Erreur lors de la suppression", error);
+            alert("Une erreur est survenue lors de la suppression du compte.");
         }
     };
 
@@ -108,7 +124,26 @@ export default function MeProfilView() {
             </div>
 
             <div className="flex justify-center items-center pt-4 pb-8 gap-4 flex-wrap">
-
+                <Link 
+                    href="/user/me/edit" 
+                    className="btn btn-primary btn-lg font-bold border border-black rounded-xl sm:text-2xl px-8"
+                >
+                    MODIFIER
+                </Link>
+                
+                <form onSubmit={handleDeleteAccount} className="inline-block">
+                    <button 
+                        type="submit" 
+                        className="btn btn-error btn-lg font-bold border border-black rounded-xl sm:text-2xl px-8 text-base-100"
+                        onClick={(e) => {
+                            if (!window.confirm(`Voulez-vous vraiment supprimer votre compte ${currentUser.firstname} ${currentUser.lastname} ?`)) {
+                                e.preventDefault();
+                            }
+                        }}
+                        >
+                        SUPPRIMER
+                    </button>
+                </form>
             </div>
 
             <dialog ref={modalRef} id="avatar_modal" className="modal modal-bottom sm:modal-middle">
