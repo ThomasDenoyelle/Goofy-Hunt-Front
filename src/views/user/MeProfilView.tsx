@@ -125,7 +125,7 @@ export default function MeProfilView() {
 
             <div className="flex justify-center items-center pt-4 pb-8 gap-4 flex-wrap">
                 <Link 
-                    href="/user/me/edit" 
+                    href="/users/me/edit" 
                     className="btn btn-primary btn-lg font-bold border border-black rounded-xl sm:text-2xl px-8"
                 >
                     MODIFIER

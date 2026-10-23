@@ -23,7 +23,7 @@ export default function MeProfilEditView() {
                 email: emailInput
             }, token);
 
-            window.location.assign("/user/me");
+            window.location.assign("/users/me");
             
         } catch (error) {
             console.error("Erreur de mise à jour", error);

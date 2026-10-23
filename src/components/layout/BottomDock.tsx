@@ -5,7 +5,7 @@ export default function BottomDock() {
 
     const communityActive = location.startsWith("/community");
     const huntsActive = location.startsWith("/hunts") || location === "/";
-    const profilActive = location.startsWith("/user/me") || location === "/";
+    const profilActive = location.startsWith("/users/me") || location === "/";
 
     return (
         <nav className="flex h-23 shrink-0 items-center justify-around bg-primary px-2">
@@ -52,7 +52,7 @@ export default function BottomDock() {
             </Link>
 
             <Link
-                href="/user/me"
+                href="/users/me"
                 className={`flex min-w-23 flex-col items-center gap-1 text-[13px] font-bold no-underline ${
                     profilActive
                         ? "text-base-100"

@@ -76,8 +76,8 @@ function App() {
         <Route path="/register" component={RegisterView} />
 
         <ProtectedRoute path="/" component={HomePage} />
-        <ProtectedRoute path="/user/me" component={MeProfilPage} />
-        <ProtectedRoute path="/user/me/edit" component={ProfileEditPage} />
+        <ProtectedRoute path="/users/me" component={MeProfilPage} />
+        <ProtectedRoute path="/users/me/edit" component={ProfileEditPage} />
         <ProtectedRoute path="/hunts" component={HuntsPage} />
         <ProtectedRoute path="/hunts/:id" component={TreasureHuntDetailView} />
         <ProtectedRoute path="/users/:id" component={UserProfilPage} />
