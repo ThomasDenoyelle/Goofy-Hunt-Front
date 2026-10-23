@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
 import { useLocation, useRoute } from "wouter";
 import type { User } from "../../types/user";
-import { getUser } from "../../services/userService";
+import { getPublicAvatarUrl, getUser } from "../../services/userService";
 import useAuthContext from "../../contexts/useAuthContext";
-
-const API_URL = "http://localhost:8000";
 
 export default function UserProfilView() {
     const [, setLocation] = useLocation();
@@ -38,11 +36,7 @@ export default function UserProfilView() {
                 }
 
                 setUser(userData);
-                if (userData.avatarName) {
-                    setAvatarUrl(`${API_URL}/uploads/avatars/${userData.avatarName}`);
-                } else {
-                    setAvatarUrl("/img/default_avatar.png");
-                }
+                setAvatarUrl(getPublicAvatarUrl(userData.avatarName));
             } catch (error) {
                 console.error(error);
 
