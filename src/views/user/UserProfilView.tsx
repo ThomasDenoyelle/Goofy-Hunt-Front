@@ -46,5 +46,17 @@ export default function UserProfilView() {
         loadHunt();
     }, [userId]);
 
+    if (loading) {
+        return (
+            <main className="min-h-screen flex flex-col items-center justify-center gap-3">
+                <span className="loading loading-spinner loading-lg text-secondary"></span>
 
+                <p className="font-bold">
+                    Chargement...
+                </p>
+            </main>
+        );
+    }
+
+    
 }
