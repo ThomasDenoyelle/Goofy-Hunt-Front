@@ -45,9 +45,14 @@ export async function registerUser({
     return data;
 }
 
-export async function getUser(userId: number): Promise<User> {
+export async function getUser(userId: number, token: string): Promise<User> {
     const data = await apiFetch<User>(
-        `/users/${userId}`,
+        `/users/${userId}`, {
+            headers: {
+                "Authorization": `Bearer ${token}`
+            }
+        }
+        
     )
     
     return data;
