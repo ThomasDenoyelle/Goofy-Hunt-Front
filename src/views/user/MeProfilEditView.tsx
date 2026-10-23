@@ -83,7 +83,7 @@ export default function MeProfilEditView() {
                             </div>
 
                             <div>
-                                <label className="block text-lg font-bold text-secondary mb-1">Platypus email</label>
+                                <label className="block text-lg font-bold text-secondary mb-1">Email</label>
                                 <input
                                     type="email"
                                     required
@@ -98,11 +98,11 @@ export default function MeProfilEditView() {
                 </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row justify-center items-center gap-4 pt-4 pb-8 px-4">
+            <div className="flex justify-center items-center gap-4 pt-4 pb-8 px-4">
                 <button 
                     type="button"
                     onClick={() => window.history.back()} 
-                    className="btn btn-ghost btn-lg border border-black rounded-xl sm:text-2xl px-8 order-2 sm:order-1"
+                    className="btn btn-ghost btn-lg border border-black rounded-xl sm:text-2xl px-8"
                 >
                     ANNULER
                 </button>
@@ -110,9 +110,9 @@ export default function MeProfilEditView() {
                     type="submit"
                     form="user-edit-form"
                     disabled={isLoading}
-                    className="btn btn-primary btn-lg font-bold border border-black rounded-xl sm:text-2xl px-8 order-1 sm:order-2 disabled:opacity-50"
+                    className="btn btn-primary btn-lg font-bold border border-black rounded-xl sm:text-2xl px-8 disabled:opacity-50"
                 >
-                    {isLoading ? "ENREGISTREMENT..." : "ENREGISTRER LES MODIFICATIONS"}
+                    {isLoading ? "ENREGISTREMENT..." : "ENREGISTRER"}
                 </button>
             </div>
         </div>

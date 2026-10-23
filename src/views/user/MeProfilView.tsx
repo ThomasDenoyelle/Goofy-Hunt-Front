@@ -111,7 +111,7 @@ export default function MeProfilView() {
                         </div>
 
                         <div>
-                            <label className="block text-lg font-bold text-secondary mb-1">Platypus email</label>
+                            <label className="block text-lg font-bold text-secondary mb-1">Email</label>
                             <input
                                 type="email"
                                 value={currentUser.email}
