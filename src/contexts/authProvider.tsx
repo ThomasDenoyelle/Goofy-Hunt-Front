@@ -2,6 +2,8 @@ import type React from "react";
 import { useEffect, useState } from "react";
 import type { iAuthContext } from "../types/auth";
 import { AuthContext } from "./useAuthContext";
+import type { User } from "../types/user";
+import { getMe } from "../services/userService";
 
 const API_URL = "http://localhost:8000";
 
@@ -12,7 +14,8 @@ interface AuthProviderProps {
 export default function AuthProvider({children}: AuthProviderProps) {
     const [token, setToken] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(true);
-    const isAuthenticated = token != null;
+    const [currentUser, setCurrentUser] = useState< User | null>(null);
+    const isAuthenticated = token != null && currentUser !== null;
 
     const login = async (emailInput: string, passwordInput: string) => {
         const response = await fetch(`${API_URL}/auth`, {
@@ -30,6 +33,14 @@ export default function AuthProvider({children}: AuthProviderProps) {
 
         const data = await response.json();
         setToken(data.token)
+
+        try {
+            const currentUserData = await getMe(data.token);
+            setCurrentUser(currentUserData);
+        } catch (error) {
+            console.error("Erreur lors de la récupération de l'utilisateur", error);
+            console.log("Error when settings de current user data");
+        }
     };
 
     const logout = async () => {
@@ -44,14 +55,24 @@ export default function AuthProvider({children}: AuthProviderProps) {
         } catch{
             console.log("Error when logout")
         } finally{
-            setToken(null)
+            setToken(null);
+            setCurrentUser(null);
         }
     }
+
+    const getAvatarUrl = () => {
+        if (currentUser?.avatarName) {
+            return `${API_URL}/uploads/avatars/${currentUser.avatarName}`;
+        }
+        return `${API_URL}/img/default_avatar.png`;
+    };
 
     const contextValue: iAuthContext = {
         isAuthenticated,
         isLoading,
         token,
+        currentUser,
+        getAvatarUrl,
         login,
         logout
     }
@@ -75,8 +96,12 @@ export default function AuthProvider({children}: AuthProviderProps) {
 
                 const data = await response.json();
                 setToken(data.token)
+                
+                const currentUserData = await getMe(data.token);
+                setCurrentUser(currentUserData);
             } catch{
                 setToken(null);
+                setCurrentUser(null);
             } finally{
                 setIsLoading(false);
             }

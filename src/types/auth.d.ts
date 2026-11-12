@@ -4,4 +4,6 @@ export interface iAuthContext {
   readonly isAuthenticated: boolean;
   readonly isLoading: boolean;
   readonly token: string | null;
+  readonly currentUser: User | null;
+  readonly getAvatarUrl: () => string;
 }
