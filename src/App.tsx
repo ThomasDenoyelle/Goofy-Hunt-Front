@@ -6,7 +6,6 @@ import TreasureHuntDetailView from './views/hunt/TreasureHuntDetailView';
 import CommunityView from './views/community/CommunityView';
 import AuthProvider from './contexts/authProvider';
 import ProtectedRoute from './components/ProtectedRoute';
-import MobileLayout from './components/layout/MobileLayout';
 import LandingView from './views/home/LandingView';
 import useAuthContext from './contexts/useAuthContext';
 import LoginView from './views/auth/LoginView';
@@ -16,76 +15,40 @@ import TreasureHuntFinishedView from './views/hunt/TreasureHuntFinishedView';
 import MeProfilView from './views/user/MeProfilView';
 import MeProfilEditView from './views/user/MeProfilEditView';
 import UserProfilView from './views/user/UserProfilView';
-
-const HuntsPage = () => (
-  <MobileLayout>
-    <TreasureHuntListView />
-  </MobileLayout>
-);
-
-const CommunityPage = () => (
-  <MobileLayout>
-    <CommunityView />
-  </MobileLayout>
-);
-
-const FinishedHuntPage = () => (
-  <MobileLayout>
-    <TreasureHuntFinishedView />
-  </MobileLayout>
-)
-  
-;
+import Header from "./components/layout/Header.tsx";
+import BottomDock from "./components/layout/BottomDock.tsx";
 
 const RootRouter = () => {
   const { isAuthenticated } = useAuthContext();
   return isAuthenticated ? <Redirect to="/" replace /> : <Redirect to="/landing" replace />;
 };
 
-const HomePage = () => (
-  <MobileLayout>
-    <HomeView />
-  </MobileLayout>
-);
-
-const MeProfilPage = () => (
-  <MobileLayout>
-    <MeProfilView />
-  </MobileLayout>
-);
-
-const ProfileEditPage = () => (
-  <MobileLayout>
-    <MeProfilEditView />
-  </MobileLayout>
-);
-
-const UserProfilPage = () => (
-  <MobileLayout>
-    <UserProfilView />
-  </MobileLayout>
-);
-
-
 function App() {
   return (
+
     <AuthProvider>
-      <Switch>
-        <Route path="/landing" component={LandingView} />
-        <Route path="/login" component={LoginView} />
-        <Route path="/register" component={RegisterView} />
+        <div className="flex h-dvh flex-col bg-base-100">
+            <Header />
+            <main className=" flex min-h-0 flex-1 overflow-hidden">
+                <Switch>
+                    <Route path="/landing" component={LandingView} />
+                    <Route path="/login" component={LoginView} />
+                    <Route path="/register" component={RegisterView} />
 
-        <ProtectedRoute path="/" component={HomePage} />
-        <ProtectedRoute path="/users/me" component={MeProfilPage} />
-        <ProtectedRoute path="/users/me/edit" component={ProfileEditPage} />
-        <ProtectedRoute path="/hunts" component={HuntsPage} />
-        <ProtectedRoute path="/hunts/:id" component={TreasureHuntDetailView} />
-        <ProtectedRoute path="/users/:id" component={UserProfilPage} />
-        <ProtectedRoute path="/community" component={CommunityPage} />
-        <Route path="/hunts/:id/finished" component={FinishedHuntPage}/>
+                    <ProtectedRoute path="/" component={HomeView} />
+                    <ProtectedRoute path="/users/me" component={MeProfilView} />
+                    <ProtectedRoute path="/users/me/edit" component={MeProfilEditView} />
+                    <ProtectedRoute path="/hunts" component={TreasureHuntListView} />
+                    <ProtectedRoute path="/hunts/:id" component={TreasureHuntDetailView} />
+                    <ProtectedRoute path="/users/:id" component={UserProfilView} />
+                    <ProtectedRoute path="/community" component={CommunityView} />
+                    <Route path="/hunts/:id/finished" component={TreasureHuntFinishedView}/>
 
-        <Route path="/" component={RootRouter} />
-      </Switch>
+                    <Route path="/" component={RootRouter} />
+                </Switch>
+            </main>
+            <BottomDock />
+        </div>
     </AuthProvider>
   )
 }
