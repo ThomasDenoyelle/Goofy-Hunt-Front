@@ -25,6 +25,11 @@ export default function CommunityView() {
         getQuerySubject: (user) => `${user.firstname} ${user.lastname}`
     });
 
+    const {searchQuery: teamSearchQuery,setSearchQuery: setTeamSearchQuery, filteredListFromQuery: filteredTeamListFromQuery} = useSearchQuery<Team>({
+        objectList: teams,
+        getQuerySubject: (team) => `${team.name}`
+    });
+
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
@@ -71,7 +76,7 @@ export default function CommunityView() {
         } else if (activeTab === "users") {
             return <UserList users={filteredUserListFromQuery} />
         } else if (activeTab === "teams") {
-            return <TeamList teams={teams} />
+            return <TeamList teams={filteredTeamListFromQuery} />
         }
         return;
     }
@@ -106,7 +111,12 @@ export default function CommunityView() {
             </div>
 
             {/* Recherche */}
-            <SearchField searchQuery={userSearchQuery} setSearchQuery={setUserSearchQuery} />
+            {
+                activeTab === "users" ?
+                    <SearchField searchQuery={userSearchQuery} setSearchQuery={setUserSearchQuery} />
+                    :
+                    <SearchField searchQuery={teamSearchQuery} setSearchQuery={setTeamSearchQuery} />
+            }
 
             {/* Contenu */}
                 {getContent()}
