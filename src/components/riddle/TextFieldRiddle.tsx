@@ -3,12 +3,9 @@ import type { TextFieldRiddle } from "../../types/riddle";
 
 interface TextRiddleProps {
     riddle: TextFieldRiddle;
-    onSubmit: (answer: string, isCorrect: boolean) => void;
+    onSubmit: (answer: string) => void;
 }
 
-function normalizeAnswer(answer: string): string {
-    return answer.replace(/<[^>]*>/g, "").trim().toLowerCase()
-}
 
 
 export default function TextFieldRiddle({
@@ -22,9 +19,8 @@ export default function TextFieldRiddle({
             return;
         }
 
-        const isCorrect = normalizeAnswer(answer) === normalizeAnswer(riddle.answer);
 
-        onSubmit(answer, isCorrect);
+        onSubmit(answer);
     }
 
     return (

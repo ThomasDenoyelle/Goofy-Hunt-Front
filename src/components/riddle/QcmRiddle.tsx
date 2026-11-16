@@ -3,7 +3,7 @@ import type { Choice, QcmRiddle } from "../../types/riddle";
 
 interface QcmRiddleProps {
     riddle: QcmRiddle;
-    onSubmit: (answer: string, isCorrect: boolean) => void;
+    onSubmit: (answer: string) => void;
 }
 
 export default function QcmRiddle({
@@ -25,10 +25,7 @@ export default function QcmRiddle({
             return;
         }
 
-        onSubmit(
-            choice.label,
-            choice.isTrue
-        );
+        onSubmit(choice.label);
     }
 
     return (

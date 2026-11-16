@@ -4,7 +4,7 @@ import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
 
 interface QrCodeProps {
     riddle: QrCodeRiddle,
-    onSubmit: (answer: string, isCorrect: boolean) => void;
+    onSubmit: (answer: string) => void;
 }
 
 export default function QrCodeRiddle({
@@ -68,13 +68,9 @@ export default function QrCodeRiddle({
                         setIsScanning(false);
                         setError(null);
 
-                        const isCorrect =
-                            scannedValue.trim() ===
-                            riddle.qrCodeValue.trim();
 
                         onSubmitRef.current(
                             scannedValue,
-                            isCorrect
                         );
                     },
                     () => {
@@ -116,7 +112,7 @@ export default function QrCodeRiddle({
                 scannerRef.current = null;
             }
         };
-    }, [isScanning, readerId, riddle.qrCodeValue]);
+    }, [isScanning, readerId]);
 
     function handleScan() {
         setError(null);
