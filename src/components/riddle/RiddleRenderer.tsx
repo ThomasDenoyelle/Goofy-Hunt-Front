@@ -22,7 +22,7 @@ export default function RiddleRenderer({
                 />
             );
 
-        case "testField":
+        case "textField":
             return (
                 <TextFieldRiddle
                     riddle={riddle}
