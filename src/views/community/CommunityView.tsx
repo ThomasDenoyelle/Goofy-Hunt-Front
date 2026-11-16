@@ -85,7 +85,7 @@ export default function CommunityView() {
             <div className="mb-4 flex w-full rounded-xl bg-grey-custom p-1.5 shrink-0">
                 <button
                     type="button"
-                    className={`tab h-auto flex-1 rounded-xl py-1 text-xs font-extrabold uppercase transition-colors ${
+                    className={`tab h-auto flex-1 rounded-xl py-1 text-sm font-extrabold uppercase transition-colors ${
                         activeTab === "users"
                             ? "bg-primary text-white"
                             : "bg-transparent text-gray-500"
@@ -97,7 +97,7 @@ export default function CommunityView() {
 
                 <button
                     type="button"
-                    className={`tab h-auto flex-1 rounded-xl py-[11px] text-xs font-extrabold uppercase transition-colors ${
+                    className={`tab h-auto flex-1 rounded-xl py-[11px] text-sm font-extrabold uppercase transition-colors ${
                         activeTab === "teams"
                             ? "bg-primary text-white"
                             : "bg-transparent text-gray-500"
