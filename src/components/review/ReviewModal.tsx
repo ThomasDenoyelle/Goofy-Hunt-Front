@@ -29,7 +29,7 @@ export default function ReviewModal({hunt}: ReviewModalProps) {
                             />
                         ))}
                     </div>
-                )}
+                )}                
                 <div className="modal-action">
                     <form method="dialog">
                         <button className="btn btn-ghost rounded-xl">Retour</button>
