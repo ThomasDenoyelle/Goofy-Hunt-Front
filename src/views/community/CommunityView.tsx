@@ -1,11 +1,14 @@
 import {type ReactNode, useEffect, useState} from "react";
 
+import UserCard from "../../components/community/UserCard";
+
 import { getUsers } from "../../services/userService";
 import { getTeams } from "../../services/teamService";
 
 import type { User } from "../../types/user";
 import type { Team } from "../../types/team";
 import useSearchQuery from "../../hooks/useSearchQuery";
+import SearchField from "../../components/SearchField.tsx";
 import Loading from "../../components/Loading";
 
 type CommunityTab = "users" | "teams";
@@ -15,7 +18,7 @@ export default function CommunityView() {
         useState<CommunityTab>("teams");
 
     const [users, setUsers] = useState<User[]>([]);
-    const [teams, setTeams] = useState<Team[]>([]);
+    const [, setTeams] = useState<Team[]>([]);
 
      const {searchQuery: userSearchQuery,setSearchQuery: setUserSearchQuery, filteredListFromQuery: filteredUserListFromQuery} = useSearchQuery<User>({
         objectList: users,
@@ -81,7 +84,7 @@ export default function CommunityView() {
                 )
             )
         } else if (activeTab === "teams") {
-
+            return;
         }
         return;
     }
@@ -116,41 +119,11 @@ export default function CommunityView() {
             </div>
 
             {/* Recherche */}
-            <div className="input input-bordered mb-5 flex w-full items-center gap-3 rounded-[14px] bg-base-200 shrink-0">
-                <i className="fa-solid fa-magnifying-glass text-sm text-[#888]"></i>
-
-                <input
-                    type="text"
-                    value={userSearchQuery}
-                    onChange={(event) =>
-                        setUserSearchQuery(event.target.value)
-                    }
-                    placeholder={
-                        activeTab === "users"
-                            ? "Rechercher un utilisateur..."
-                            : "Rechercher une team..."
-                    }
-                    className="grow bg-transparent text-sm outline-none"
-                />
-
-                {userSearchQuery && (
-                    <button
-                        type="button"
-                        onClick={() => setUserSearchQuery("")}
-                        aria-label="Effacer"
-                        className="btn btn-ghost btn-circle btn-xs"
-                    >
-                        <i className="fa-solid fa-xmark"></i>
-                    </button>
-                )}
-            </div>
+            <SearchField searchQuery={userSearchQuery} setSearchQuery={setUserSearchQuery} />
 
             {/* Contenu */}
-            <section className="flex flex-col gap-3 flex-1 min-h-0 overflow-y-auto">
-
                 {getContent()}
 
-            </section>
         </main>
     );
 }
