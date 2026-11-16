@@ -1,11 +1,15 @@
 interface JoinHuntModalProps {
     huntId: number;
     onClose: () => void;
+    onPlaySolo: () => void;
+    isLoading: boolean;
 }
 
 export default function JoinHuntModal({
     huntId,
     onClose,
+    onPlaySolo,
+    isLoading
 }: JoinHuntModalProps) {
     return (
 
@@ -49,10 +53,19 @@ export default function JoinHuntModal({
                             hover:shadow-[0_4px_0_#000]
                             active:translate-y-[3px]
                             active:shadow-[0_1px_0_#000]"
-                        onClick={onClose}
+                        onClick={onPlaySolo}
                     >
-                        <i className="fas fa-user" aria-hidden="true"></i>
-                        JOUER EN SOLO
+                        {isLoading ? (
+                            <>
+                                <span className="loading loading-spinner loading-sm"></span>
+                                CRÉATION DE LA PARTIE...
+                            </>
+                        ) : (
+                            <>
+                                <i className="fas fa-user" aria-hidden="true"></i>
+                                JOUER EN SOLO
+                            </>
+                        )}
                     </button>
 
                     <div className="flex items-center gap-4 text-xs font-extrabold text-neutral-400">
