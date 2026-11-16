@@ -1,7 +1,5 @@
 import {type ReactNode, useEffect, useState} from "react";
 
-import UserCard from "../../components/community/UserCard";
-
 import { getUsers } from "../../services/userService";
 import { getTeams } from "../../services/teamService";
 
@@ -11,6 +9,7 @@ import useSearchQuery from "../../hooks/useSearchQuery";
 import SearchField from "../../components/SearchField.tsx";
 import Loading from "../../components/Loading";
 import TeamList from "../../components/community/TeamList.tsx";
+import UserList from "../../components/community/UserList.tsx";
 
 type CommunityTab = "users" | "teams";
 
@@ -70,20 +69,7 @@ export default function CommunityView() {
                 </div>
             );
         } else if (activeTab === "users") {
-            return (
-                filteredUserListFromQuery.length > 0 ? (
-                    filteredUserListFromQuery.map((user) => (
-                        <UserCard
-                            key={user.id}
-                            user={user}
-                        />
-                    ))
-                ) : (
-                    <p className="py-8 text-center text-sm text-base-content/60">
-                        Aucun utilisateur trouvé.
-                    </p>
-                )
-            )
+            return <UserList users={filteredUserListFromQuery} />
         } else if (activeTab === "teams") {
             return <TeamList teams={teams} />
         }
