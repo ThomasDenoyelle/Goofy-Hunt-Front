@@ -38,13 +38,13 @@ export default function useTimer({
         return () => window.clearInterval(interval);
     }, [isPaused]);
 
-    function addPenalty(seconds: number) {
+    function addPenality(seconds: number) {
         setElapsedSeconds(previous => previous + seconds);
     }
 
     return {
         elapsedSeconds,
-        addPenalty,
+        addPenality,
     };
 }
 
