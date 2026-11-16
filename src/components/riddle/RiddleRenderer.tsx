@@ -14,7 +14,7 @@ export default function RiddleRenderer({
 }: RiddleRendererProps) {
     switch (riddle.type) {
 
-        case "QCM":
+        case "multipleChoice":
             return (
                 <QcmRiddle
                     riddle={riddle}
@@ -22,7 +22,7 @@ export default function RiddleRenderer({
                 />
             );
 
-        case "TEXT_FIELD":
+        case "testField":
             return (
                 <TextFieldRiddle
                     riddle={riddle}
@@ -30,7 +30,7 @@ export default function RiddleRenderer({
                 />
             );
 
-        case "QR_CODE":
+        case "qrCode":
             return (
                 <QrCodeRiddle
                     riddle={riddle}
