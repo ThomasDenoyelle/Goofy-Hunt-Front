@@ -1,9 +1,13 @@
 interface FailureResultProps {
-    penaltyValue: number;
+    penalityValue: number;
+    elapsedTime: string;
+    onRetry: () => void;
 }
 
 export default function FailureResult({
-    penaltyValue,
+    penalityValue,
+    elapsedTime,
+    onRetry,
 }: FailureResultProps) {
     return (
         <section className="mx-[14px] my-[25px] flex flex-col items-center rounded-[25px] border-[3px] border-black bg-cream-custom px-5 py-[30px] text-center">
@@ -20,7 +24,7 @@ export default function FailureResult({
             />
 
             <span className="rounded-[20px] bg-orange-custom px-[15px] py-[7px] font-black text-cream-custom">
-                +{penaltyValue} secondes
+                +{penalityValue} secondes
             </span>
 
             <p className="m-0">
@@ -28,11 +32,12 @@ export default function FailureResult({
             </p>
 
             <strong className="mt-[15px]">
-                Temps actuel : 15:01 {/* Mettre le vrai temps écoulé plus tard */}
+                Temps actuel : {elapsedTime}
             </strong>
 
             <button
                 type="button"
+                onClick={onRetry}
                 className="btn mt-5 min-h-[48px] rounded-[25px] border-[3px] border-black bg-cream-custom px-[25px] font-black text-orange-custom"
             >
                 RÉESSAYER

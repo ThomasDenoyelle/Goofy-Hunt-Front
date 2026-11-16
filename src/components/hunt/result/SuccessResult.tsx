@@ -4,12 +4,19 @@ import type { AnyRiddle } from "../../../types/riddle";
 interface SuccessResultProps {
     riddle: AnyRiddle;
     answer: string | null;
-
+    elapsedTime: string;
+    solvingTime: string;
+    onPause: () => void;
+    onContinue: () => void;
 }
 
 export default function SuccessResult({
     riddle,
     answer,
+    elapsedTime,
+    solvingTime,
+    onPause,
+    onContinue,
 }: SuccessResultProps) {
 
     return (
@@ -24,8 +31,8 @@ export default function SuccessResult({
             <div className="my-[22px] grid grid-cols-2 items-center gap-2">
                 <div className="flex flex-col text-center text-[13px] leading-[1.35]">
                     <span className="mb-1 font-bold">Temps écoulé</span>
-                    {/* Mettre le vrai temps écoulé plus tard */}
-                    <strong>0:02</strong>
+                    <strong>Temps écoulé{solvingTime}</strong>
+                    <p>Temps totale : {elapsedTime}</p>
                 </div>
 
                 <div className="flex flex-col text-center text-[13px] leading-[1.35]">
@@ -66,6 +73,7 @@ export default function SuccessResult({
                 <button
                     type="button"
                     className="btn min-h-[52px] rounded-[28px] border-[3px] border-black bg-cream-custom text-sm font-black text-orange-custom active:scale-[0.96]"
+                    onClick={onPause}
                 >
                 <i className="fa-solid fa-pause" />
                     PAUSE
@@ -74,6 +82,7 @@ export default function SuccessResult({
                 <button
                     type="button"
                     className="btn min-h-[52px] rounded-[28px] border-[3px] border-black bg-orange-custom text-sm font-black text-cream-custom hover:bg-orange-custom active:scale-[0.96]"
+                    onClick={onContinue}
                 >
                 CONTINUER
                 <i className="fa-solid fa-arrow-right" />
