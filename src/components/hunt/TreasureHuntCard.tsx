@@ -44,5 +44,6 @@ export default function TreasureHuntCard({ hunt }: HuntCardProps) {
                 </div>
                 <ReviewModal hunt={hunt} />
             </div>
+        </Link>
     );
 }
