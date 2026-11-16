@@ -72,17 +72,17 @@ export default function CommunityView() {
     }
 
     return (
-        <main className="min-h-screen px-5 pt-7 pb-24">
+        <main className="min-h-screen px-5 pt-7 pb-24 flex flex-col flex-1 overflow-hidden">
 
             {/* Header */}
-            <header className="mb-6">
+            <header className="mb-6 shrink-0">
                 <h1 className="font-title text-[34px] leading-none font-normal tracking-[-1px] text-center">
                     COMMUNAUTÉ
                 </h1>
             </header>
 
             {/* Tabs */}
-            <div className="mb-4 flex w-full rounded-xl bg-grey-custom p-1.5">
+            <div className="mb-4 flex w-full rounded-xl bg-grey-custom p-1.5 shrink-0">
                 <button
                     type="button"
                     className={`tab h-auto flex-1 rounded-xl py-1 text-xs font-extrabold uppercase transition-colors ${
@@ -109,7 +109,7 @@ export default function CommunityView() {
             </div>
 
             {/* Recherche */}
-            <div className="input input-bordered mb-5 flex w-full items-center gap-3 rounded-[14px] bg-base-200">
+            <div className="input input-bordered mb-5 flex w-full items-center gap-3 rounded-[14px] bg-base-200 shrink-0">
                 <i className="fa-solid fa-magnifying-glass text-sm text-[#888]"></i>
 
                 <input
@@ -139,7 +139,7 @@ export default function CommunityView() {
             </div>
 
             {/* Contenu */}
-            <section className="flex flex-col gap-3">
+            <section className="flex flex-col gap-3 flex-1 min-h-0 overflow-y-auto">
 
                 {loading ? (
                     <div className="flex min-h-[60vh] items-center justify-center">
