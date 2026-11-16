@@ -73,14 +73,6 @@ export default function CommunityView() {
 
     return (
         <main className="min-h-screen px-5 pt-7 pb-24 flex flex-col flex-1 overflow-hidden">
-
-            {/* Header */}
-            <header className="mb-6 shrink-0">
-                <h1 className="font-title text-[34px] leading-none font-normal tracking-[-1px] text-center">
-                    COMMUNAUTÉ
-                </h1>
-            </header>
-
             {/* Tabs */}
             <div className="mb-4 flex w-full rounded-xl bg-grey-custom p-1.5 shrink-0">
                 <button
