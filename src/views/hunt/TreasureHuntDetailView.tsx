@@ -96,7 +96,7 @@ export default function TreasureHuntDetailView() {
 
             setIsRoomModalOpen(false);
 
-            setLocation(`/hunts/${huntId}/gameplay`);
+            setLocation(`/hunts/${huntId}/gameplay/${attempt.id}`);
 
         } catch (error) {
             console.error(error);
