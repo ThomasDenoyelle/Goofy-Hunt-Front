@@ -1,32 +1,32 @@
-import type { Review } from "../../types/review";
+import type { TreasureHunt } from "../../types/hunt";
 import ReviewCard from "./ReviewCard";
 
 interface HuntReviewListProps {
-    reviews: Review[];
+    hunt: TreasureHunt;
 }
 
 export default function ReviewList({
-    reviews,
+    hunt,
 }: HuntReviewListProps) {
     return (
-        <section className="mt-9 w-full">
+        <section className="w-full">
 
             {/* HEADER */}
             <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-2xl font-bold">
-                    Avis
+                    Avis pour « { hunt.title } »
                 </h2>
 
                 <span className="text-sm text-base-content/60">
                     <span className="font-semibold text-primary">
-                        {reviews.length}
+                        {hunt.reviews.length}
                     </span>{" "}
                     avis
                 </span>
             </div>
 
             {/* REVIEWS */}
-            {reviews.length === 0 ? (
+            {hunt.reviews.length === 0 ? (
                 <div className="rounded-xl bg-base-200 p-5 text-center">
                     <i className="fa-regular fa-comment-dots mb-2 text-3xl text-primary"></i>
 
@@ -36,23 +36,13 @@ export default function ReviewList({
                 </div>
             ) : (
                 <div className="w-full">
-                    {reviews.map((review, index) => (
+                    {hunt.reviews.map((review, index) => (
                         <ReviewCard
                             key={`${review.reviewer.id}-${index}`}
                             review={review}
                         />
                     ))}
                 </div>
-            )}
-
-            {/* BUTTON */}
-            {reviews.length > 0 && (
-                <button
-                    type="button"
-                    className="btn btn-outline btn-primary mt-5 w-full"
-                >
-                    Voir tous les avis
-                </button>
             )}
 
         </section>

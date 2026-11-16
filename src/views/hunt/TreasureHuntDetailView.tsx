@@ -266,7 +266,7 @@ export default function TreasureHuntDetailView() {
 
             </section>
 
-            <ReviewList reviews={reviews} />
+            <ReviewList hunt={hunt} />
 
             {attemptError && (
                 <p className="text-error text-sm font-bold">
