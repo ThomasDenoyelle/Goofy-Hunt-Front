@@ -7,6 +7,10 @@ export default function BottomDock() {
     const huntsActive = location.startsWith("/hunts") || location === "/";
     const profilActive = location.startsWith("/users/me") || location === "/";
 
+    if (location === "/login" || location === "/register") {
+        return;
+    }
+
     return (
         <nav className="flex h-23 shrink-0 items-center justify-around bg-primary px-2">
             <Link
