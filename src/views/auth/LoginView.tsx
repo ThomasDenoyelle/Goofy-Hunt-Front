@@ -31,9 +31,9 @@ export default function LoginView() {
 
     return (
 
-      <div className="min-h-[calc(100vh-5rem)] flex items-center justify-center px-4 py-8">
+      <div className="min-h-[calc(100vh-5rem)] flex items-center justify-center px-4 py-8 flex-1">
         <div className="w-full max-w-6xl">
-            <h1 className="text-4xl md:text-6xl font-black uppercase text-base-content mb-8 tracking-wide">
+            <h1 className="text-4xl md:text-6xl font-black uppercase text-base-content mb-8 tracking-wide text-center">
                 Se connecter
             </h1>
 
