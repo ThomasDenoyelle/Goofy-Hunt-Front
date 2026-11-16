@@ -68,7 +68,7 @@ export default function TreasureHuntDetailView() {
 
     if (loading) {
         return (
-            <main className="min-h-screen flex flex-col items-center justify-center gap-3">
+            <main className="min-h-screen flex flex-col flex-1 items-center justify-center gap-3">
                 <span className="loading loading-spinner loading-lg text-secondary"></span>
 
                 <p className="font-bold">

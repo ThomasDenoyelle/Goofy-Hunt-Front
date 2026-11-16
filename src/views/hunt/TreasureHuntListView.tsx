@@ -58,10 +58,10 @@ export default function TreasureHuntListView() {
             : filteredAttempts.length === 0;
 
     return (
-        <main className="min-h-screen bg-base-200 px-4 py-8">
+        <main className="min-h-screen bg-base-200 px-4 py-8 flex flex-col flex-1 overflow-hidden">
 
             {/* HEADER */}
-            <header className="mb-8 text-center">
+            <header className="mb-8 text-center shrink-0">
                 <h1 className="text-3xl font-bold uppercase">
                     La fantastic liste des
                     <br />
@@ -71,114 +71,111 @@ export default function TreasureHuntListView() {
                 </h1>
             </header>
 
-            <div className="w-full px-4">
+            {/* TABS */}
+            <div className="mb-4 flex w-full rounded-xl bg-grey-custom p-1.5">
 
-                {/* TABS */}
-                <div className="mb-4 flex w-full rounded-xl bg-grey-custom p-1.5">
+                <button
+                    type="button"
+                    className={`tab h-auto flex-1 rounded-xl py-1 text-xs font-extrabold uppercase transition-colors ${
+                        activeTab === "ALL"
+                            ? "bg-primary text-white"
+                            : "bg-transparent text-gray-500"
+                    }`}
+                    onClick={() => setActiveTab("ALL")}
+                >
+                    Tous
+                </button>
 
-                    <button
-                        type="button"
-                        className={`tab h-auto flex-1 rounded-xl py-1 text-xs font-extrabold uppercase transition-colors ${
-                            activeTab === "ALL"
-                                ? "bg-primary text-white"
-                                : "bg-transparent text-gray-500"
-                        }`}
-                        onClick={() => setActiveTab("ALL")}
-                    >
-                        Tous
-                    </button>
+                <button
+                    type="button"
+                    className={`tab h-auto flex-1 rounded-xl py-1 text-xs font-extrabold uppercase transition-colors ${
+                        activeTab === "IN_PROGRESS"
+                            ? "bg-primary text-white"
+                            : "bg-transparent text-gray-500"
+                    }`}
+                    onClick={() =>
+                        setActiveTab("IN_PROGRESS")
+                    }
+                >
+                    En cours
+                </button>
 
-                    <button
-                        type="button"
-                        className={`tab h-auto flex-1 rounded-xl py-1 text-xs font-extrabold uppercase transition-colors ${
-                            activeTab === "IN_PROGRESS"
-                                ? "bg-primary text-white"
-                                : "bg-transparent text-gray-500"
-                        }`}
-                        onClick={() =>
-                            setActiveTab("IN_PROGRESS")
-                        }
-                    >
-                        En cours
-                    </button>
-
-                    <button
-                        type="button"
-                        className={`tab h-auto flex-1 rounded-xl py-[11px] text-xs font-extrabold uppercase transition-colors ${
-                            activeTab === "COMPLETED"
-                                ? "bg-primary text-white"
-                                : "bg-transparent text-gray-500"
-                        }`}
-                        onClick={() =>
-                            setActiveTab("COMPLETED")
-                        }
-                    >
-                        Terminées
-                    </button>
-
-                </div>
-
-                {/* LISTE */}
-                <section className="flex w-full flex-col gap-4">
-
-                    {loading ? (
-
-                        <div className="flex flex-col items-center justify-center py-12">
-                            <span className="loading loading-spinner loading-lg text-primary"></span>
-
-                            <p className="mt-4 text-sm text-base-content/70">
-                                Chargement des chasses...
-                            </p>
-                        </div>
-
-                    ) : error ? (
-
-                        <div className="alert alert-error">
-                            <i className="fa-solid fa-triangle-exclamation"></i>
-
-                            <span>
-                                {error}
-                            </span>
-                        </div>
-
-                    ) : isEmpty ? (
-
-                        <div className="w-full">
-                            <div className="card w-full bg-base-100 shadow-xl">
-                                <div className="card-body items-center text-center">
-
-                                    <i className="fa-solid fa-map text-4xl text-primary"></i>
-
-                                    <h2 className="card-title">
-                                        Aucune chasse
-                                    </h2>
-
-                                    <p className="text-base-content/70">
-                                        Il n'y a aucune chasse dans cette catégorie.
-                                    </p>
-
-                                </div>
-                            </div>
-                        </div>
-                    ) : (
-                        <div className="flex w-full flex-col gap-4">
-
-                            {activeTab === "ALL" ? (
-                                <TreasureHuntList
-                                    hunts={hunts}
-                                />
-                            ) : (
-                                <TreasureHuntAttemptList
-                                    hunts={filteredAttempts}
-                                />
-                            )}
-
-                        </div>
-                    )}
-
-                </section>
+                <button
+                    type="button"
+                    className={`tab h-auto flex-1 rounded-xl py-[11px] text-xs font-extrabold uppercase transition-colors ${
+                        activeTab === "COMPLETED"
+                            ? "bg-primary text-white"
+                            : "bg-transparent text-gray-500"
+                    }`}
+                    onClick={() =>
+                        setActiveTab("COMPLETED")
+                    }
+                >
+                    Terminées
+                </button>
 
             </div>
+
+            {/* LISTE */}
+            <section className="flex w-full flex-col gap-4 flex-1 min-h-0 overflow-y-auto">
+
+                {loading ? (
+
+                    <div className="flex flex-col items-center justify-center py-12">
+                        <span className="loading loading-spinner loading-lg text-primary"></span>
+
+                        <p className="mt-4 text-sm text-base-content/70">
+                            Chargement des chasses...
+                        </p>
+                    </div>
+
+                ) : error ? (
+
+                    <div className="alert alert-error">
+                        <i className="fa-solid fa-triangle-exclamation"></i>
+
+                        <span>
+                            {error}
+                        </span>
+                    </div>
+
+                ) : isEmpty ? (
+
+                    <div className="w-full">
+                        <div className="card w-full bg-base-100 shadow-xl">
+                            <div className="card-body items-center text-center">
+
+                                <i className="fa-solid fa-map text-4xl text-primary"></i>
+
+                                <h2 className="card-title">
+                                    Aucune chasse
+                                </h2>
+
+                                <p className="text-base-content/70">
+                                    Il n'y a aucune chasse dans cette catégorie.
+                                </p>
+
+                            </div>
+                        </div>
+                    </div>
+                ) : (
+                    <div className="flex w-full flex-col gap-4">
+
+                        {activeTab === "ALL" ? (
+                            <TreasureHuntList
+                                hunts={hunts}
+                            />
+                        ) : (
+                            <TreasureHuntAttemptList
+                                hunts={filteredAttempts}
+                            />
+                        )}
+
+                    </div>
+                )}
+
+            </section>
+
         </main>
     );
 }

@@ -39,9 +39,9 @@ export default function RegisterView() {
     }
 
     return (
-        <div className="min-h-[calc(100vh-5rem)] flex items-center justify-center px-4 py-8">
-            <div className="w-full max-w-6xl">
-                <h1 className="text-4xl md:text-6xl font-black uppercase text-base-content mb-8 tracking-wide">
+        <div className="min-h-0 flex items-center justify-center px-4 py-2 flex-1">
+            <div className="w-full max-w-6xl flex-1">
+                <h1 className="text-4xl md:text-6xl font-black uppercase text-base-content mb-8 tracking-wide text-center">
                     Création de votre profil
                 </h1>
 

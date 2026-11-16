@@ -8,11 +8,11 @@ interface MobileLayoutProps {
 
 export default function MobileLayout({ children }: MobileLayoutProps) {
     return (
-        <div className="flex h-dvh flex-col overflow-hidden bg-base-100">
+        <div className="flex h-dvh flex-col bg-base-100">
 
             <Header />
 
-            <main className="min-h-0 flex-1 overflow-y-auto">
+            <main className="min-h-0 flex-1">
                 {children}
             </main>
 
