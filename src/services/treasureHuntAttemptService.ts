@@ -1,12 +1,6 @@
-import { apiFetch } from "./api";
 
-export interface TreasureHuntAttempt {
-    id: number;
-    status: string;
-    startedAt: string;
-    completedAt: string | null;
-    totalTime: number | null;
-}
+import { apiFetch } from "./api";
+import type { TreasureHuntAttempt } from "../types/hunt";
 
 export async function createTreasureHuntAttempt(
     huntId: number,
