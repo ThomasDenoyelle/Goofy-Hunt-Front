@@ -7,6 +7,7 @@ import type { TreasureHunt } from "../../types/hunt";
 import type { Review } from "../../types/review";
 import { getHuntReviews } from "../../services/reviewService";
 import ReviewList from "../../components/review/ReviewList";
+import JoinHuntModal from "../../components/hunt/JoinHuntModal";
 
 export default function TreasureHuntDetailView() {
     const [, setLocation] = useLocation();
@@ -22,6 +23,9 @@ export default function TreasureHuntDetailView() {
     const [error, setError] = useState<string | null>(null);
 
     const [reviews, setReviews] = useState<Review[]>([]);
+
+    const [isRoomModalOpen, setIsRoomModalOpen] = useState(false);
+
 
     useEffect(() => {
         async function loadHunt() {
@@ -65,6 +69,11 @@ export default function TreasureHuntDetailView() {
 
         loadHunt();
     }, [huntId]);
+
+    function handleParticipate() {
+        /** Ajouter plus tard un affichage différent si il y a une progression */
+        setIsRoomModalOpen(true);
+    }
 
     if (loading) {
         return (
@@ -141,6 +150,7 @@ export default function TreasureHuntDetailView() {
                     active:translate-y-[3px]
                     active:shadow-[0_1px_0_#000]
                 "
+                onClick={handleParticipate}
             >
                 DÉMARRER
             </button>
@@ -187,6 +197,13 @@ export default function TreasureHuntDetailView() {
             </section>
 
             <ReviewList reviews={reviews} />
+
+            {isRoomModalOpen && (
+                <JoinHuntModal
+                    huntId={huntId}
+                    onClose={() => setIsRoomModalOpen(false)} 
+                />
+            )}
 
 
         </main>
