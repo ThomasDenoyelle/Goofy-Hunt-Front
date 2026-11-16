@@ -17,3 +17,14 @@ export async function createTreasureHuntAttempt(
         token
     );
 }
+
+export async function getTreasureHuntAttempt(
+    attemptId: number,
+    token: string
+): Promise<TreasureHuntAttempt> {
+    return apiFetch<TreasureHuntAttempt>(
+        `/treasure_hunt_attempts/${attemptId}`,
+        {},
+        token
+    );
+}
