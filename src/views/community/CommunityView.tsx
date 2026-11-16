@@ -1,24 +1,26 @@
-import { useEffect, useMemo, useState } from "react";
+import {type ReactNode, useEffect, useState} from "react";
 
 import { getUsers } from "../../services/userService";
 import { getTeams } from "../../services/teamService";
 
 import type { User } from "../../types/user";
 import type { Team } from "../../types/team";
-import UserList from "../../components/community/UserList";
-import TeamList from "../../components/community/TeamList";
+import useSearchQuery from "../../hooks/useSearchQuery";
 import Loading from "../../components/Loading";
 
 type CommunityTab = "users" | "teams";
 
 export default function CommunityView() {
     const [activeTab, setActiveTab] =
-        useState<CommunityTab>("users");
-
-    const [search, setSearch] = useState("");
+        useState<CommunityTab>("teams");
 
     const [users, setUsers] = useState<User[]>([]);
     const [teams, setTeams] = useState<Team[]>([]);
+
+     const {searchQuery: userSearchQuery,setSearchQuery: setUserSearchQuery, filteredListFromQuery: filteredUserListFromQuery} = useSearchQuery<User>({
+        objectList: users,
+        getQuerySubject: (user) => `${user.firstname} ${user.lastname}`
+    });
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -47,28 +49,41 @@ export default function CommunityView() {
         loadCommunity();
     }, []);
 
-    const filteredUsers = useMemo(() => {
-        const query = search.toLowerCase().trim();
-
-        return users.filter((user) => {
-            const fullName =
-                `${user.firstname} ${user.lastname}`.toLowerCase();
-
-            return fullName.includes(query);
-        });
-    }, [users, search]);
-
-    const filteredTeams = useMemo(() => {
-        const query = search.toLowerCase().trim();
-
-        return teams.filter((team) =>
-            team.name.toLowerCase().includes(query)
-        );
-    }, [teams, search]);
-
     function changeTab(tab: CommunityTab) {
         setActiveTab(tab);
-        setSearch("");
+    }
+
+    const getContent : () => ReactNode = () => {
+        if (loading) {
+            return (
+                <Loading text="Chargement de users et teams..." />
+            )
+        } else if (error) {
+            return (
+                <div className="alert alert-error">
+                    <i className="fa-solid fa-circle-exclamation"></i>
+                    <span>{error}</span>
+                </div>
+            );
+        } else if (activeTab === "users") {
+            return (
+                filteredUserListFromQuery.length > 0 ? (
+                    filteredUserListFromQuery.map((user) => (
+                        <UserCard
+                            key={user.id}
+                            user={user}
+                        />
+                    ))
+                ) : (
+                    <p className="py-8 text-center text-sm text-base-content/60">
+                        Aucun utilisateur trouvé.
+                    </p>
+                )
+            )
+        } else if (activeTab === "teams") {
+
+        }
+        return;
     }
 
     return (
@@ -106,9 +121,9 @@ export default function CommunityView() {
 
                 <input
                     type="text"
-                    value={search}
+                    value={userSearchQuery}
                     onChange={(event) =>
-                        setSearch(event.target.value)
+                        setUserSearchQuery(event.target.value)
                     }
                     placeholder={
                         activeTab === "users"
@@ -118,10 +133,10 @@ export default function CommunityView() {
                     className="grow bg-transparent text-sm outline-none"
                 />
 
-                {search && (
+                {userSearchQuery && (
                     <button
                         type="button"
-                        onClick={() => setSearch("")}
+                        onClick={() => setUserSearchQuery("")}
                         aria-label="Effacer"
                         className="btn btn-ghost btn-circle btn-xs"
                     >
@@ -133,34 +148,7 @@ export default function CommunityView() {
             {/* Contenu */}
             <section className="flex flex-col gap-3 flex-1 min-h-0 overflow-y-auto">
 
-                {loading ? (
-                    <Loading text="Chargement de users et teams..." />
-                ) : error ? (
-                    <div className="alert alert-error">
-                        <i className="fa-solid fa-circle-exclamation"></i>
-                        <span>{error}</span>
-                    </div>
-                ) : activeTab === "users" ? (
-
-                    filteredUsers.length > 0 ? (
-                        <UserList users={filteredUsers} />
-                    ) : (
-                        <p className="py-8 text-center text-sm text-base-content/60">
-                            Aucun utilisateur trouvé.
-                        </p>
-                    )
-
-                ) : (
-
-                    filteredTeams.length > 0 ? (
-                        <TeamList teams={filteredTeams} />
-                    ) : (
-                        <p className="py-8 text-center text-sm text-base-content/60">
-                            Aucune team trouvée.
-                        </p>
-                    )
-
-                )}
+                {getContent()}
 
             </section>
         </main>
