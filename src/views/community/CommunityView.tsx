@@ -10,6 +10,7 @@ import type { Team } from "../../types/team";
 import useSearchQuery from "../../hooks/useSearchQuery";
 import SearchField from "../../components/SearchField.tsx";
 import Loading from "../../components/Loading";
+import TeamList from "../../components/community/TeamList.tsx";
 
 type CommunityTab = "users" | "teams";
 
@@ -18,7 +19,7 @@ export default function CommunityView() {
         useState<CommunityTab>("teams");
 
     const [users, setUsers] = useState<User[]>([]);
-    const [, setTeams] = useState<Team[]>([]);
+    const [teams, setTeams] = useState<Team[]>([]);
 
      const {searchQuery: userSearchQuery,setSearchQuery: setUserSearchQuery, filteredListFromQuery: filteredUserListFromQuery} = useSearchQuery<User>({
         objectList: users,
@@ -84,7 +85,7 @@ export default function CommunityView() {
                 )
             )
         } else if (activeTab === "teams") {
-            return;
+            return <TeamList teams={teams} />
         }
         return;
     }
