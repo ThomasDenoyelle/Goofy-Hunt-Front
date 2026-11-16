@@ -17,8 +17,14 @@ export default function TreasureHuntCard({ hunt }: HuntCardProps) {
                     <p>De <span className="text-secondary">{hunt.createdBy.name}</span></p>
                     <p>{hunt.description}</p>
                     <p className="flex gap-3 items-center">
-                        <i className="fa-solid fa-puzzle-piece text-secondary"></i>
-                        {hunt.riddles.length || 0} énigmes
+                        <span className="flex gap-1 items-center">
+                            <i className="fa-solid fa-puzzle-piece text-secondary"></i>
+                            {hunt.riddles.length || 0} énigmes
+                        </span>
+                        <span className="flex gap-1 items-center">
+                            <i className="fa-solid fa-comment text-secondary"></i>
+                            {hunt.reviews.length || 0} avis
+                        </span>
                     </p>
                 </div>
             </div>
