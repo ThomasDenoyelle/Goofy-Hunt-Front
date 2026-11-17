@@ -5,7 +5,7 @@ interface SearchInputProps {
 
 export default function SearchField({searchQuery, setSearchQuery}: SearchInputProps) {
     return (
-        <div className="input input-bordered mb-5 flex w-full items-center gap-3 rounded-[14px] bg-base-200 shrink-0">
+        <div className="input input-bordered flex w-full items-center gap-3 rounded-[14px] bg-base-200 shrink-0">
             <i className="fa-solid fa-magnifying-glass text-sm text-[#888]"></i>
 
             <input
