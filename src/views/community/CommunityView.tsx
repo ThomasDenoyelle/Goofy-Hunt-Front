@@ -124,7 +124,7 @@ export default function CommunityView() {
                 <div className="flex justify-center shrink-0">
                     <div className="tabs tabs-box p-1.5">
                         <input type="radio" name="team_tabs" className="tab" aria-label="Toutes les teams" onClick={() => setTeamTab("global")} defaultChecked/>
-                        <input type="radio" name="team_tabs" className="tab" aria-label="Mes teams" onClick={() => setTeamTab("userTeams")} />
+                        <input type="radio" name="team_tabs" className="tab" aria-label="Mes teams" onClick={() => setTeamTab("userTeams")} checked={teamTab === "userTeams"}/>
                     </div>
                 </div>
             }
