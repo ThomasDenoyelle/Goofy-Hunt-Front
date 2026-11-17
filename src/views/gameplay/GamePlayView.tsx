@@ -250,13 +250,10 @@ export default function GameplayView() {
     }
 
     return (
-        <main className="flex flex-1 flex-col p-4">
+        <main className="flex flex-1 flex-col p-4 overflow-y-auto">
             <h1 className="text-2xl font-black">
                 {hunt.title}
             </h1>
-
-            <p>Partie n°{attempt.id}</p>
-            <p>Statut : {attempt.status}</p>
 
             <section className="flex flex-1 flex-col gap-4">
                 <div className="flex items-center justify-between">

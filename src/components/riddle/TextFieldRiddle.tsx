@@ -39,7 +39,7 @@ export default function TextFieldRiddle({
             <div className="mb-5">
                 <label
                     htmlFor="riddle-answer"
-                    className="mb-[7px] block text-[10px] font-extrabold text-[#777]"
+                    className="mb-2 block text-xs font-extrabold text-base-content/70"
                 >
                     Réponse
                 </label>
@@ -50,38 +50,17 @@ export default function TextFieldRiddle({
                     value={answer}
                     onChange={(event) => setAnswer(event.target.value)}
                     placeholder="Votre réponse..."
-                    className="
-                        input 
-                        h-auto 
-                        min-h-0 
-                        w-full 
-                        rounded-xl 
-                        border-2
-                        bg-cream-custom 
-                        px-[14px] py-[14px] 
-                        text-[13px] text-black 
-                        outline-none 
-                        focus:border-orange-custom focus:outline-none focus:outline-offset-0
-                    "
+                    className="input h-auto min-h-0 w-full rounded-xl border-2 bg-cream-custom 
+                        px-4 py-3 text-sm text-black outline-none 
+                        focus:border-orange-custom focus:outline-none focus:outline-offset-0"
                 />
             </div>
 
 
             <button
                 type="button"
-                className="
-                    btn 
-                    w-full 
-                    rounded-[13px] 
-                    border-none 
-                    bg-orange-custom 
-                    px-4 py-[15px] 
-                    text-[13px] 
-                    font-black 
-                    text-white 
-                    disabled:cursor-not-allowed 
-                    disabled:opacity-45
-                "
+                className="btn w-full rounded-xl border-none bg-orange-custom px-4 py-[15px] 
+                    text-sm font-black text-white disabled:cursor-not-allowed disabled:opacity-45"
                 disabled={!answer.trim()}
                 onClick={handleSubmit}
             >

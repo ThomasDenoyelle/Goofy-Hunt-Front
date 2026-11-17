@@ -16,8 +16,7 @@ export default function JoinHuntModal({
         <div className="modal modal-open" role="dialog" aria-modal="true" aria-labelledby="join-hunt-title">
 
             <div className="modal-box relative w-full max-h-[70vh] overflow-y-auto p-8
-                        rounded-3xl border-[3px] border-black bg-white text-neutral-900
-                        shadow-[8px_8px_0_#000]">
+                        rounded-3xl border-2 border-black bg-white text-neutral-900">
 
                 <button
                     type="button"
@@ -50,9 +49,7 @@ export default function JoinHuntModal({
                             bg-orange-custom text-black font-black
                             shadow-[0_4px_0_#000]
                             hover:bg-orange-custom
-                            hover:shadow-[0_4px_0_#000]
-                            active:translate-y-[3px]
-                            active:shadow-[0_1px_0_#000]"
+                            active:translate-y-1"
                         onClick={onPlaySolo}
                     >
                         {isLoading ? (
@@ -80,9 +77,7 @@ export default function JoinHuntModal({
                             bg-cream-custom text-black font-black
                             shadow-[0_4px_0_#000]
                             hover:bg-cream-custom
-                            hover:shadow-[0_4px_0_#000]
-                            active:translate-y-[3px]
-                            active:shadow-[0_1px_0_#000]"
+                            active:translate-y-1"
                         onClick={onClose}
                     >
                         <i className="fas fa-users" aria-hidden="true"></i>

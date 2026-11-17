@@ -15,14 +15,14 @@ export default function BottomDock() {
         <nav className="flex h-23 shrink-0 items-center justify-around bg-primary px-2">
             <Link
                 href="/community"
-                className={`flex min-w-23 flex-col items-center gap-1 text-[13px] font-bold no-underline ${
+                className={`flex min-w-23 flex-col items-center gap-1 text-xs font-bold no-underline ${
                     communityActive
                         ? "text-base-100"
                         : "text-base-100"
                 }`}
             >
                 <span
-                    className={`flex h-10 w-10 items-center justify-center rounded-full bg-base-100 text-[17px] ${
+                    className={`flex h-10 w-10 items-center justify-center rounded-full bg-base-100 text-sm ${
                         communityActive
                             ? "text-secondary"
                             : "text-primary"
@@ -36,14 +36,14 @@ export default function BottomDock() {
 
             <Link
                 href="/hunts"
-                className={`flex min-w-23 flex-col items-center gap-1 text-[13px] font-bold no-underline ${
+                className={`flex min-w-23 flex-col items-center gap-1 text-xs font-bold no-underline ${
                     huntsActive
                         ? "text-base-100"
                         : "text-base-100"
                 }`}
             >
                 <span
-                    className={`flex h-10 w-10 items-center justify-center rounded-full bg-base-100 text-[17px] ${
+                    className={`flex h-10 w-10 items-center justify-center rounded-full bg-base-100 text-sm ${
                         huntsActive
                             ? "text-secondary"
                             : "text-primary"
@@ -57,14 +57,14 @@ export default function BottomDock() {
 
             <Link
                 href="/users/me"
-                className={`flex min-w-23 flex-col items-center gap-1 text-[13px] font-bold no-underline ${
+                className={`flex min-w-23 flex-col items-center gap-1 text-xs font-bold no-underline ${
                     profilActive
                         ? "text-base-100"
                         : "text-base-100"
                 }`}
             >
                 <span
-                    className={`flex h-10 w-10 items-center justify-center rounded-full bg-base-100 text-[17px] ${
+                    className={`flex h-10 w-10 items-center justify-center rounded-full bg-base-100 text-sm ${
                         profilActive
                             ? "text-secondary"
                             : "text-primary"

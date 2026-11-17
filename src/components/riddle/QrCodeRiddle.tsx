@@ -174,7 +174,7 @@ export default function QrCodeRiddle({
             {isScanning ? (
                 <button
                     type="button"
-                    className="btn w-full rounded-[13px] border-none bg-base-300 font-extrabold text-base-content shadow-none hover:bg-base-300"
+                    className="btn w-full rounded-xl border-none bg-base-300 font-extrabold text-base-content shadow-none hover:bg-base-300"
                     onClick={handleCancel}
                 >
                     ANNULER
@@ -182,7 +182,7 @@ export default function QrCodeRiddle({
             ) : (
                 <button
                     type="button"
-                    className="btn w-full rounded-[13px] border-none bg-orange-custom px-4 py-[15px] text-[13px] font-black text-white shadow-none hover:bg-orange-custom"
+                    className="btn w-full rounded-xl border-none bg-orange-custom px-4 py-3 text-sm font-black text-white shadow-none hover:bg-orange-custom"
                     onClick={handleScan}
                 >
                     <i className="fa-solid fa-camera mr-2" />

@@ -10,35 +10,35 @@ export default function FailureResult({
     onRetry,
 }: FailureResultProps) {
     return (
-        <section className="mx-[14px] my-[25px] flex flex-col items-center rounded-[25px] border-[3px] border-black bg-cream-custom px-5 py-[30px] text-center">
-            <i className="fa-solid fa-circle-xmark text-[40px] text-orange-custom" />
+        <section className="mx-3 mt-5 flex flex-col maw-w-md items-center rounded-3xl border-2 border-black bg-cream-custom px-5 py-6 text-center">
+            <i className="fa-solid fa-circle-xmark text-4xl text-orange-custom" />
 
-            <h2 className="mb-2 mt-[15px] text-xl font-black">
+            <h2 className="mb-2 mt-3 text-xl font-black">
                 Réponse fausse
             </h2>
 
             <img
                 src="/img/angry-platypus.png"
                 alt="Ornithorynque en colère"
-                className="my-[10px] size-[140px] object-contain"
+                className="my-3 size-35 object-contain"
             />
 
-            <span className="rounded-[20px] bg-orange-custom px-[15px] py-[7px] font-black text-cream-custom">
+            <span className="rounded-full bg-orange-custom px-4 py-2 font-black text-cream-custom">
                 +{penalityValue} secondes
             </span>
 
-            <p className="m-0">
+            <p className="mt-3 text-sm">
                 Cette pénalité a été ajoutée à votre temps.
             </p>
 
-            <strong className="mt-[15px]">
+            <strong className="mt-3">
                 Temps actuel : {elapsedTime}
             </strong>
 
             <button
                 type="button"
                 onClick={onRetry}
-                className="btn mt-5 min-h-[48px] rounded-[25px] border-[3px] border-black bg-cream-custom px-[25px] font-black text-orange-custom"
+                className="btn mt-5 min-h-12 rounded-full border-2 border-black bg-cream-custom px-5 font-black text-orange-custom"
             >
                 RÉESSAYER
             </button>
