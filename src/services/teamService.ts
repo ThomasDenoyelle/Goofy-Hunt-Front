@@ -30,7 +30,7 @@ export async function addTeam(teamName: string, token: string): Promise<void> {
 }
 
 export async function addCurrentUserToTeam(groupCode: string, token: string): Promise<void> {
-    await apiFetch<void>(
+    return await apiFetch<void>(
         "/player-groups/join",
         {
             method: "POST",
@@ -40,6 +40,18 @@ export async function addCurrentUserToTeam(groupCode: string, token: string): Pr
             body: JSON.stringify({
                 groupCode: groupCode,
             })
+        }
+    )
+}
+
+export async function leaveTeam(groupId: string, token: string): Promise<void> {
+    return await apiFetch<void>(
+        `/player-groups/${groupId}/leave`,
+        {
+            method: "POST",
+            headers: {
+                "Authorization": `Bearer ${token}`,
+            },
         }
     )
 }
