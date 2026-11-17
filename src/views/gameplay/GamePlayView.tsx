@@ -5,14 +5,16 @@ import { useLocation, useRoute } from "wouter";
 import useAuthContext from "../../contexts/useAuthContext";
 import { getHunt } from "../../services/treasureHuntService";
 import { getTreasureHuntAttempt } from "../../services/treasureHuntAttemptService";
+import { submitRiddleAttempt } from "../../services/riddleAttemptService";
 
 import type { TreasureHunt } from "../../types/hunt";
 import type { TreasureHuntAttempt } from "../../types/hunt";
 import useTimer, { formatTime } from "../../hooks/useTimer";
-import { submitRiddleAttempt } from "../../services/riddleAttemptService";
 import RiddleRenderer from "../../components/riddle/RiddleRenderer";
+import SuccessResult from "../../components/hunt/result/SuccessResult";
+import FailureResult from "../../components/hunt/result/FailureResult";
 
-type GameplayStep = "RIDDLE" | "SUCCESS" | "FAILURE";
+type GameplayStep = "RIDDLE" | "SUCCESS" | "FAILURE" | "PAUSED";
 
 export default function GameplayView() {
     const [, params] = useRoute("/hunts/:id/gameplay/:attemptId");
@@ -29,23 +31,28 @@ export default function GameplayView() {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    
-
-    
-
     const [currentRiddleIndex, setCurrentRiddleIndex] = useState(0);
     const [gameplayStep, setGameplayStep] = useState<GameplayStep>("RIDDLE");
+
     const [lastAnswer, setLastAnswer] = useState<string | null>(null);
+    const [lastSolvingTime, setLastSolvingTime] = useState(0);
+
+    // Temps auquel l'énigme actuelle a commencé.
+    const [riddleStartSeconds, setRiddleStartSeconds] = useState(0);
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submissionError, setSubmissionError] = useState<string | null>(null);
 
     const { elapsedSeconds, addPenality } = useTimer({
-        isPaused: gameplayStep !== "RIDDLE" || isSubmitting,
+        isPaused:
+            isLoading ||
+            gameplayStep !== "RIDDLE" ||
+            isSubmitting,
     });
-    
+
     const currentRiddle = hunt?.riddles[currentRiddleIndex] ?? null;
 
+    // Chargement de la chasse et de la tentative existante.
     useEffect(() => {
         if (!token || !huntId || !attemptId) {
             setError("Informations de partie invalides.");
@@ -69,7 +76,6 @@ export default function GameplayView() {
 
                 setHunt(huntData);
                 setAttempt(attemptData);
-
             } catch (error) {
                 console.error(error);
                 setError("Impossible de charger votre partie.");
@@ -79,9 +85,9 @@ export default function GameplayView() {
         }
 
         initializeGameplay();
-
     }, [huntId, attemptId, token]);
 
+    // Soumission d'une réponse.
     async function handleSubmitAnswer(answer: string) {
         if (!token || !attempt || !currentRiddle || isSubmitting) {
             return;
@@ -90,34 +96,79 @@ export default function GameplayView() {
         try {
             setIsSubmitting(true);
             setSubmissionError(null);
-
             setLastAnswer(answer);
+
+            // Temps consacré à cette énigme, pénalités comprises.
+            const solvingTime = Math.max(
+                0,
+                elapsedSeconds - riddleStartSeconds
+            );
 
             const result = await submitRiddleAttempt(
                 {
                     treasureHuntAttemptId: attempt.id,
                     riddleId: currentRiddle.id,
                     answer,
-                    solvingTime: elapsedSeconds,
+                    solvingTime,
                 },
                 token
             );
+            setLastSolvingTime(result.solvingTime ?? solvingTime);
+            console.log("Validation : ", result.isValid)
 
             if (result.isValid) {
                 setGameplayStep("SUCCESS");
-                console.log("Bonne réponse")
             } else {
                 addPenality(currentRiddle.penalityValue);
                 setGameplayStep("FAILURE");
             }
         } catch (error) {
             console.error("Erreur lors de la soumission :", error);
+
             setSubmissionError(
                 error instanceof Error ? error.message : String(error)
             );
         } finally {
             setIsSubmitting(false);
         }
+    }
+
+    // Réessayer l'énigme après une mauvaise réponse.
+    function handleRetry() {
+        setSubmissionError(null);
+        setGameplayStep("RIDDLE");
+    }
+
+    // Continuer après une bonne réponse.
+    function handleContinue() {
+        if (!hunt) return;
+
+        const nextIndex = currentRiddleIndex + 1;
+
+        if (nextIndex >= hunt.riddles.length) {
+            // Toutes les énigmes ont été résolues.
+            // La finalisation de la tentative pourra être ajoutée ici.
+            return;
+        }
+
+        // Le prochain chronomètre d'énigme commence à partir du temps actuel.
+        setRiddleStartSeconds(elapsedSeconds);
+        setCurrentRiddleIndex(nextIndex);
+
+        setLastAnswer(null);
+        setLastSolvingTime(0);
+        setSubmissionError(null);
+
+        setGameplayStep("RIDDLE");
+    }
+
+    // Pause depuis l'écran de réussite.
+    function handlePause() {
+        setGameplayStep("PAUSED");
+    }
+
+    function handleResume() {
+        setGameplayStep("SUCCESS");
     }
 
     if (isLoading) {
@@ -145,6 +196,29 @@ export default function GameplayView() {
         );
     }
 
+    // Toutes les énigmes ont été résolues.
+    if (!currentRiddle) {
+        return (
+            <main className="flex flex-1 flex-col items-center justify-center gap-4 p-4">
+                <h1 className="text-3xl font-black">
+                    Félicitations !
+                </h1>
+
+                <p>Tu as terminé toutes les énigmes.</p>
+
+                <p className="font-mono text-xl font-bold">
+                    Temps total : {formatTime(elapsedSeconds)}
+                </p>
+
+                <button
+                    className="btn btn-primary"
+                    onClick={() => setLocation(`/hunts/${huntId}`)}
+                >
+                    Retour à la chasse
+                </button>
+            </main>
+        );
+    }
 
     return (
         <main className="flex flex-1 flex-col p-4">
@@ -155,32 +229,76 @@ export default function GameplayView() {
             <p>Partie n°{attempt.id}</p>
             <p>Statut : {attempt.status}</p>
 
-            {currentRiddle && (
-                <section className="flex flex-1 flex-col gap-4">
-                    <div className="flex items-center justify-between">
-                        <p>
-                            Énigme {currentRiddleIndex + 1} / {hunt.riddles.length}
+            <section className="flex flex-1 flex-col gap-4">
+                <div className="flex items-center justify-between">
+                    <p>
+                        Énigme {currentRiddleIndex + 1} / {hunt.riddles.length}
+                    </p>
+
+                    <div className="text-right">
+                        <p className="text-xs opacity-70">
+                            Temps total
                         </p>
 
                         <p className="font-mono font-bold">
                             {formatTime(elapsedSeconds)}
                         </p>
                     </div>
+                </div>
 
-                    <RiddleRenderer
-                        riddle={currentRiddle}
-                        onSubmit={handleSubmitAnswer}
+                {gameplayStep === "RIDDLE" && (
+                    <>
+                        <RiddleRenderer
+                            riddle={currentRiddle}
+                            onSubmit={handleSubmitAnswer}
+                        />
+
+                        {isSubmitting && (
+                            <span className="loading loading-spinner loading-md" />
+                        )}
+
+                        {submissionError && (
+                            <p className="text-error">
+                                {submissionError}
+                            </p>
+                        )}
+                    </>
+                )}
+
+                {gameplayStep === "FAILURE" && (
+                    <FailureResult
+                        penalityValue={currentRiddle.penalityValue}
+                        elapsedTime={formatTime(elapsedSeconds)}
+                        onRetry={handleRetry}
                     />
+                )}
 
-                    {isSubmitting && (
-                        <span className="loading loading-spinner loading-md" />
-                    )}
+                {gameplayStep === "SUCCESS" && (
+                    <SuccessResult
+                        riddle={currentRiddle}
+                        answer={lastAnswer}
+                        elapsedTime={formatTime(elapsedSeconds)}
+                        solvingTime={formatTime(lastSolvingTime)}
+                        onPause={handlePause}
+                        onContinue={handleContinue}
+                    />
+                )}
 
-                    {submissionError && (
-                        <p className="text-error">{submissionError}</p>
-                    )}
-                </section>
-            )}
+                {gameplayStep === "PAUSED" && (
+                    <div className="flex flex-col items-center gap-4">
+                        <h2 className="text-2xl font-bold">
+                            Partie en pause
+                        </h2>
+
+                        <button
+                            className="btn btn-primary"
+                            onClick={handleResume}
+                        >
+                            Reprendre
+                        </button>
+                    </div>
+                )}
+            </section>
         </main>
     );
 }

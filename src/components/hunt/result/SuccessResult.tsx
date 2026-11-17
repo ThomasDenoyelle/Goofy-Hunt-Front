@@ -20,7 +20,7 @@ export default function SuccessResult({
 }: SuccessResultProps) {
 
     return (
-        <section className="relative mx-[14px] my-4 min-h-[calc(100%-30px)] overflow-hidden rounded-[24px] border-[3px] border-black bg-cream-custom px-4 pb-[110px] pt-5">
+        <section className="relative mx-[14px] my-4 overflow-hidden rounded-[24px] border-[3px] border-black bg-cream-custom px-4 pb-[110px] pt-5">
             <div className="mt-[15px] text-center">
                 <h1 className="m-0 text-[26px] font-black">
                 RÉSULTAT
@@ -31,7 +31,7 @@ export default function SuccessResult({
             <div className="my-[22px] grid grid-cols-2 items-center gap-2">
                 <div className="flex flex-col text-center text-[13px] leading-[1.35]">
                     <span className="mb-1 font-bold">Temps écoulé</span>
-                    <strong>Temps écoulé{solvingTime}</strong>
+                    <strong>{solvingTime}</strong>
                     <p>Temps totale : {elapsedTime}</p>
                 </div>
 
