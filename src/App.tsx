@@ -44,7 +44,7 @@ function App() {
                     <ProtectedRoute path="/hunts/:id" component={TreasureHuntDetailView} />
                     <ProtectedRoute path="/users/:id" component={UserProfilView} />
                     <ProtectedRoute path="/community" component={CommunityView} />
-                    <Route path="/hunts/:id/finished" component={TreasureHuntFinishedView}/>
+                    <ProtectedRoute path="/hunts/:id/finished/:attemptId" component={TreasureHuntFinishedView}/>
 
                     <Route path="/" component={RootRouter} />
                 </Switch>

@@ -4,7 +4,7 @@ import { useLocation, useRoute } from "wouter";
 
 import useAuthContext from "../../contexts/useAuthContext";
 import { getHunt } from "../../services/treasureHuntService";
-import { getTreasureHuntAttempt } from "../../services/treasureHuntAttemptService";
+import { finishTreasureHuntAttempt, getTreasureHuntAttempt } from "../../services/treasureHuntAttemptService";
 import { submitRiddleAttempt } from "../../services/riddleAttemptService";
 
 import type { TreasureHunt } from "../../types/hunt";
@@ -42,6 +42,9 @@ export default function GameplayView() {
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submissionError, setSubmissionError] = useState<string | null>(null);
+
+    const [isFinishing, setIsFinishing] = useState(false);
+    const [completionError, setCompletionError] = useState<string | null>(null);
 
     const { elapsedSeconds, addPenality } = useTimer({
         isPaused:
@@ -139,19 +142,45 @@ export default function GameplayView() {
         setGameplayStep("RIDDLE");
     }
 
-    // Continuer après une bonne réponse.
-    function handleContinue() {
-        if (!hunt) return;
+    async function handleContinue() {
+        if (!hunt || !attempt || isFinishing) return;
 
         const nextIndex = currentRiddleIndex + 1;
 
+        // Dernière énigme : on termine la partie.
         if (nextIndex >= hunt.riddles.length) {
-            // Toutes les énigmes ont été résolues.
-            // La finalisation de la tentative pourra être ajoutée ici.
+            try {
+                setIsFinishing(true);
+                setCompletionError(null);
+
+                const finishedAttempt = await finishTreasureHuntAttempt(
+                    attempt.id,
+                    elapsedSeconds,
+                    token!
+                );
+
+                console.log("Tentative terminée :", finishedAttempt);
+
+                setLocation(
+                    `/hunts/${huntId}/finished/${attempt.id}`
+                );
+
+            } catch (error) {
+                console.error("Erreur lors de la finalisation :", error);
+
+                setCompletionError(
+                    error instanceof Error
+                        ? error.message
+                        : "Impossible de terminer la partie."
+                );
+            } finally {
+                setIsFinishing(false);
+            }
+
             return;
         }
 
-        // Le prochain chronomètre d'énigme commence à partir du temps actuel.
+        // Il reste des énigmes.
         setRiddleStartSeconds(elapsedSeconds);
         setCurrentRiddleIndex(nextIndex);
 
@@ -282,6 +311,19 @@ export default function GameplayView() {
                         onPause={handlePause}
                         onContinue={handleContinue}
                     />
+                )}
+
+                {isFinishing && (
+                    <div className="flex items-center justify-center gap-2">
+                        <span className="loading loading-spinner loading-md" />
+                        <p className="font-bold">Finalisation de la partie...</p>
+                    </div>
+                )}
+
+                {completionError && (
+                    <p className="text-error font-bold">
+                        {completionError}
+                    </p>
                 )}
 
                 {gameplayStep === "PAUSED" && (
