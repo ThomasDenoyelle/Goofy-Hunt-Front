@@ -25,7 +25,7 @@ export default function QcmRiddle({
             return;
         }
 
-        onSubmit(choice.label);
+        onSubmit(String(choice.id));
     }
 
     return (
