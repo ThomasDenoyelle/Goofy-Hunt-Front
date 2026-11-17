@@ -28,3 +28,22 @@ export async function getTreasureHuntAttempt(
         token
     );
 }
+
+
+export async function finishTreasureHuntAttempt(
+    attemptId: number,
+    totalTime: number,
+    token: string
+): Promise<TreasureHuntAttempt> {
+    return apiFetch<TreasureHuntAttempt>(
+        `/treasure_hunt_attempts/${attemptId}`,
+        {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/merge-patch+json",
+            },
+            body: JSON.stringify({ totalTime }),
+        },
+        token
+    );
+}
