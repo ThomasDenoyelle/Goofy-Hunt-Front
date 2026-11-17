@@ -8,7 +8,7 @@ interface ApiPlatformCollection<T> {
 
 export async function getTeams(): Promise<Team[]> {
     const data = await apiFetch<ApiPlatformCollection<Team>>(
-        "/teams"
+        "/player_groups"
     )
     
     return data.member ?? data["hydra:member"] ?? []
