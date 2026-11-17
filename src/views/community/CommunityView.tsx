@@ -12,6 +12,7 @@ import TeamList from "../../components/community/TeamList.tsx";
 import UserList from "../../components/community/UserList.tsx";
 
 type CommunityTab = "users" | "teams";
+type TeamTab = "global" | "userTeams";
 
 export default function CommunityView() {
     const [activeTab, setActiveTab] =
