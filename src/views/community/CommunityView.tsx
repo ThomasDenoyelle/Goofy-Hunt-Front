@@ -91,7 +91,7 @@ export default function CommunityView() {
     }
 
     return (
-        <main className="min-h-screen px-5 pt-4 pb-24 flex flex-col gap-3 flex-1 overflow-hidden">
+        <main className="min-h-screen px-4 pt-4 pb-24 flex flex-col gap-3 flex-1 overflow-hidden">
             {/* Tabs */}
             <div className="flex gap-1 w-full rounded-xl bg-grey-custom shrink-0">
                 <button
