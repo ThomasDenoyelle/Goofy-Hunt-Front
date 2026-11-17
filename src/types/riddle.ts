@@ -44,3 +44,19 @@ export interface RiddleAttempt {
     finishedAt?: string;
     riddle: Riddle;
 }
+
+export interface RiddleAttemptResult {
+    id: number;
+    answer: string;
+    isValid: boolean;
+    solvingTime: number | null;
+    startedAt: string;
+    finishedAt: string | null;
+}
+
+export interface SubmitRiddleAttemptData {
+    treasureHuntAttemptId: number;
+    riddleId: number;
+    answer: string;
+    solvingTime: number;
+}

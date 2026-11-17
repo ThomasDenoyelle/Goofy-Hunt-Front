@@ -74,12 +74,11 @@ export default function TextFieldRiddle({
                     w-full 
                     rounded-[13px] 
                     border-none 
-                    bg-[var(--color-orange)] 
+                    bg-orange-custom 
                     px-4 py-[15px] 
                     text-[13px] 
                     font-black 
                     text-white 
-                    hover:bg-[var(--color-orange)] 
                     disabled:cursor-not-allowed 
                     disabled:opacity-45
                 "
