@@ -10,6 +10,7 @@ import SearchField from "../../components/SearchField.tsx";
 import Loading from "../../components/Loading";
 import TeamList from "../../components/community/TeamList.tsx";
 import UserList from "../../components/community/UserList.tsx";
+import useAuthContext from "../../contexts/useAuthContext.ts";
 
 type CommunityTab = "users" | "teams";
 type TeamTab = "global" | "userTeams";
@@ -17,7 +18,9 @@ type TeamTab = "global" | "userTeams";
 export default function CommunityView() {
     const [activeTab, setActiveTab] =
         useState<CommunityTab>("teams");
+    const [teamTab, setTeamTab] = useState<TeamTab>("global");
 
+    const { currentUser } = useAuthContext();
 
     const [users, setUsers] = useState<User[]>([]);
     const [teams, setTeams] = useState<Team[]>([]);
@@ -78,7 +81,11 @@ export default function CommunityView() {
         } else if (activeTab === "users") {
             return <UserList users={filteredUserListFromQuery} />
         } else if (activeTab === "teams") {
-            return <TeamList teams={filteredTeamListFromQuery} />
+            if (teamTab === "global") {
+                return <TeamList teams={filteredTeamListFromQuery} />
+            } else {
+                return <TeamList teams={filteredTeamListFromQuery.filter((team) => team.owner.id == currentUser.id)} />
+            }
         }
         return;
     }
@@ -114,9 +121,11 @@ export default function CommunityView() {
 
             {/* Team Tabs*/}
             { activeTab === "teams" &&
-                <div className="tabs tabs-box">
-                    <input type="radio" name="my_tabs_1" className="tab" aria-label="Tab 1" onClick={}/>
-                    <input type="radio" name="my_tabs_1" className="tab" aria-label="Tab 2" defaultChecked />
+                <div className="flex justify-center shrink-0">
+                    <div className="tabs tabs-box p-1.5">
+                        <input type="radio" name="team_tabs" className="tab" aria-label="Toutes les teams" onClick={() => setTeamTab("global")} defaultChecked/>
+                        <input type="radio" name="team_tabs" className="tab" aria-label="Mes teams" onClick={() => setTeamTab("userTeams")} />
+                    </div>
                 </div>
             }
 
