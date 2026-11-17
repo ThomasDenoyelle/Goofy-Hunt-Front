@@ -18,6 +18,7 @@ export default function CommunityView() {
     const [activeTab, setActiveTab] =
         useState<CommunityTab>("teams");
 
+
     const [users, setUsers] = useState<User[]>([]);
     const [teams, setTeams] = useState<Team[]>([]);
 
@@ -110,6 +111,14 @@ export default function CommunityView() {
                     Les utilisateurs
                 </button>
             </div>
+
+            {/* Team Tabs*/}
+            { activeTab === "teams" &&
+                <div className="tabs tabs-box">
+                    <input type="radio" name="my_tabs_1" className="tab" aria-label="Tab 1" onClick={}/>
+                    <input type="radio" name="my_tabs_1" className="tab" aria-label="Tab 2" defaultChecked />
+                </div>
+            }
 
             {/* Recherche */}
             {
