@@ -119,12 +119,19 @@ export default function CommunityView() {
                 </button>
             </div>
 
-            {/* Team Tabs*/}
+            {/* Team Tabs && Team crud buttons*/}
             { activeTab === "teams" &&
-                <div className="flex justify-center shrink-0">
+                <div className="flex flex-row gap-2 shrink-0">
                     <div className="tabs tabs-box p-1.5">
                         <input type="radio" name="team_tabs" className="tab" aria-label="Toutes les teams" onClick={() => setTeamTab("global")} defaultChecked/>
                         <input type="radio" name="team_tabs" className="tab" aria-label="Mes teams" onClick={() => setTeamTab("userTeams")} checked={teamTab === "userTeams"}/>
+                    </div>
+                    <div className="flex flex-1 flex-row justify-center items-center">
+                        {teamTab === "global" ?
+                            (<button className="btn">Rejoindre</button>)
+                            :
+                            (<button className="btn">Créer</button>)
+                        }
                     </div>
                 </div>
             }
