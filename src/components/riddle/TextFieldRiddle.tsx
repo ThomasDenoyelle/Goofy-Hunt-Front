@@ -4,6 +4,7 @@ import type { TextFieldRiddle } from "../../types/riddle";
 interface TextRiddleProps {
     riddle: TextFieldRiddle;
     onSubmit: (answer: string) => void;
+    isSubmitting: boolean;
 }
 
 
@@ -11,11 +12,12 @@ interface TextRiddleProps {
 export default function TextFieldRiddle({
     riddle,
     onSubmit,
+    isSubmitting,
 }: TextRiddleProps) {
      const [answer, setAnswer] = useState("");
 
     function handleSubmit() {
-        if (!answer.trim()) {
+        if (!answer.trim() || isSubmitting) {
             return;
         }
 
@@ -61,10 +63,17 @@ export default function TextFieldRiddle({
                 type="button"
                 className="btn w-full rounded-xl border-none bg-orange-custom px-4 py-[15px] 
                     text-sm font-black text-white disabled:cursor-not-allowed disabled:opacity-45"
-                disabled={!answer.trim()}
+                disabled={!answer.trim() || isSubmitting}
                 onClick={handleSubmit}
             >
-                VALIDER
+                {isSubmitting ? (
+                    <>
+                        <span className="loading loading-spinner loading-sm" />
+                        VÉRIFICATION...
+                    </>
+                ) : (
+                    "VALIDER"
+                )}
             </button>
         </div>
     )

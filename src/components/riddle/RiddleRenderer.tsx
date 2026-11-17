@@ -6,11 +6,13 @@ import TextFieldRiddle from "./TextFieldRiddle";
 interface RiddleRendererProps {
     riddle: AnyRiddle;
     onSubmit: (answer: string) => void;
+    isSubmitting: boolean;
 }
 
 export default function RiddleRenderer({
     riddle,
-    onSubmit
+    onSubmit,
+    isSubmitting
 }: RiddleRendererProps) {
     switch (riddle.type) {
 
@@ -19,6 +21,8 @@ export default function RiddleRenderer({
                 <QcmRiddle
                     riddle={riddle}
                     onSubmit={onSubmit}
+                    isSubmitting={isSubmitting}
+
                 />
             );
 
@@ -27,6 +31,7 @@ export default function RiddleRenderer({
                 <TextFieldRiddle
                     riddle={riddle}
                     onSubmit={onSubmit}
+                    isSubmitting={isSubmitting}
                 />
             );
 

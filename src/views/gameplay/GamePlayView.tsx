@@ -277,11 +277,8 @@ export default function GameplayView() {
                         <RiddleRenderer
                             riddle={currentRiddle}
                             onSubmit={handleSubmitAnswer}
+                            isSubmitting={isSubmitting}
                         />
-
-                        {isSubmitting && (
-                            <span className="loading loading-spinner loading-md" />
-                        )}
 
                         {submissionError && (
                             <p className="text-error">

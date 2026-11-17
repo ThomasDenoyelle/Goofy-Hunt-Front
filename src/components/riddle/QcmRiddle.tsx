@@ -4,11 +4,13 @@ import type { Choice, QcmRiddle } from "../../types/riddle";
 interface QcmRiddleProps {
     riddle: QcmRiddle;
     onSubmit: (answer: string) => void;
+    isSubmitting: boolean;
 }
 
 export default function QcmRiddle({
     riddle,
     onSubmit,
+    isSubmitting
 }: QcmRiddleProps) {
     const [selectedChoice, setSelectedChoice] = useState<number | null>(null);
 
@@ -69,10 +71,17 @@ export default function QcmRiddle({
                 type="button"
                 className="btn w-full rounded-xl border-none bg-orange-custom px-4 py-3 text-sm font-black 
                     text-white hover:bg-orange-custom disabled:cursor-not-allowed disabled:opacity-45"
-                disabled={selectedChoice === null}
+                disabled={selectedChoice === null || isSubmitting}
                 onClick={handleSubmit}
             >
-                VALIDER
+                {isSubmitting ? (
+                    <>
+                        <span className="loading loading-spinner loading-sm" />
+                        VÉRIFICATION...
+                    </>
+                ) : (
+                    "VALIDER"
+                )}
             </button>
         </div>
     )
