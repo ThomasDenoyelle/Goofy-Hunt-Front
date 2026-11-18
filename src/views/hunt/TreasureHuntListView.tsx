@@ -117,6 +117,34 @@ export default function TreasureHuntListView() {
 
             </div>
 
+            <div className="input input-bordered mb-5 flex w-full items-center gap-3 rounded-[14px] bg-base-200 shrink-0">
+                <i className="fa-solid fa-magnifying-glass text-sm text-[#888]"></i>
+
+                <input
+                    type="text"
+                    value={search}
+                    onChange={(event) =>
+                        setSearch(event.target.value)
+                    }
+                    placeholder={
+                        activeTab === "ALL" ? 
+                            "Rechercher une hunt..." : "Rechercher une chasse en cours..."
+                    }
+                    className="grow bg-transparent text-sm outline-none"
+                />
+
+                {search && (
+                    <button
+                        type="button"
+                        onClick={() => setSearch("")}
+                        aria-label="Effacer"
+                        className="btn btn-ghost btn-circle btn-xs"
+                    >
+                        <i className="fa-solid fa-xmark"></i>
+                    </button>
+                )}
+            </div>
+
             {/* LISTE */}
             <section className="flex min-h-0 w-full flex-1 flex-col gap-4 overflow-y-auto pb-8">
 
