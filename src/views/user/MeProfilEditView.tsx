@@ -37,8 +37,8 @@ export default function MeProfilEditView() {
 
     return (
         <div className="grow flex flex-col">
-            <div className="w-full bg-base-200 border-b border-base-300 py-8 px-4 sm:px-8 mb-8 shadow-sm">
-                <h1 className="text-3xl font-extrabold tracking-tight text-base-content text-center uppercase">
+            <div className="w-full bg-base-200 border-b border-base-300 py-4 px-4 sm:px-8 mb-8 shadow-sm">
+                <h1 className="text-2xl font-extrabold tracking-tight text-base-content text-center uppercase">
                     Modification de votre Platypus Profil
                 </h1>
             </div>

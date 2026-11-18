@@ -58,21 +58,10 @@ export default function TreasureHuntListView() {
             : filteredAttempts.length === 0;
 
     return (
-        <main className="min-h-screen bg-base-200 px-4 py-8 flex flex-col flex-1 overflow-hidden">
-
-            {/* HEADER */}
-            <header className="mb-8 text-center shrink-0">
-                <h1 className="text-3xl font-bold uppercase">
-                    La fantastic liste des
-                    <br />
-                    <span className="text-primary">
-                        Goofy Hunt
-                    </span>
-                </h1>
-            </header>
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-base-200 px-4 pt-2">
 
             {/* TABS */}
-            <div className="mb-4 flex w-full rounded-xl bg-grey-custom p-1.5">
+            <div className="mb-2 flex w-full rounded-xl bg-grey-custom p-1.5">
 
                 <button
                     type="button"
@@ -117,7 +106,7 @@ export default function TreasureHuntListView() {
             </div>
 
             {/* LISTE */}
-            <section className="flex w-full flex-col gap-4 flex-1 min-h-0 overflow-y-auto">
+            <section className="flex min-h-0 w-full flex-1 flex-col gap-4 overflow-y-auto pb-8">
 
                 {loading ? (
 
@@ -176,6 +165,6 @@ export default function TreasureHuntListView() {
 
             </section>
 
-        </main>
+        </div>
     );
 }
