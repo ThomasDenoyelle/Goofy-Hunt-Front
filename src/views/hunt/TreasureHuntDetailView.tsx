@@ -29,6 +29,8 @@ export default function TreasureHuntDetailView() {
 
     const [existingAttempt, setExistingAttempt] = useState<TreasureHuntAttempt | null>(null);
 
+    const [isResuming, setIsResuming] = useState(false);
+
     const { token, currentUser } = useAuthContext();
     const currentUserId = currentUser?.id ?? null;
 
@@ -99,9 +101,10 @@ export default function TreasureHuntDetailView() {
             return;
         }
 
-        if (!token) return;
+        if (!token || isResuming) return;
 
         try {
+            setIsResuming(true);
             if (existingAttempt.status === "PAUSED") {
                 await resumeTreasureHuntAttempt(existingAttempt.id, token);
             }
@@ -109,6 +112,13 @@ export default function TreasureHuntDetailView() {
             setLocation(`/hunts/${huntId}/gameplay/${existingAttempt.id}`);
         } catch (error) {
             console.error("Erreur lors de la reprise :", error);
+            setError(
+                error instanceof Error
+                    ? error.message
+                    : "Impossible de récupérer votre partie."
+            );
+        } finally {
+            setIsResuming(false);
         }
     }
 
@@ -203,7 +213,16 @@ export default function TreasureHuntDetailView() {
                     transition-all duration-100 active:translate-y-[3px] active:shadow-[0_1px_0_#000]"
                 onClick={handleParticipate}
             >
-                {existingAttempt ? "REPRENDRE" : "DÉMARRER"}
+                {isResuming ? (
+                    <>
+                        <span className="loading loading-spinner loading-sm"></span>
+                        Récupération de votre partie...
+                    </>
+                ) : existingAttempt ? (
+                    "REPRENDRE"
+                ) : (
+                    "DÉMARRER"
+                )}
             </button>
 
             {/* Informations */}
