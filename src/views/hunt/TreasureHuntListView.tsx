@@ -15,6 +15,8 @@ export default function TreasureHuntListView() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
+    const [search, setSearch] = useState("");
+
     useEffect(() => {
         async function loadData() {
             try {
@@ -42,15 +44,25 @@ export default function TreasureHuntListView() {
         loadData();
     }, []);
 
+    const filteredHunts = useMemo(() => {
+        const query = search.toLowerCase().trim();
+
+        return hunts.filter((hunt) =>
+            hunt.title.toLowerCase().includes(query)
+        );
+    }, [hunts, search]);
+
     const filteredAttempts = useMemo(() => {
         if (activeTab === "ALL") {
             return [];
         }
+        const query = search.toLowerCase().trim();
 
-        return huntAttempts.filter(
-            (huntAttempt) => huntAttempt.status === activeTab
+        return huntAttempts.filter((huntAttempt) => 
+            huntAttempt.status === activeTab
+            && huntAttempt.treasureHunt.title.toLowerCase().includes(query)
         );
-    }, [activeTab, huntAttempts]);
+    }, [activeTab, huntAttempts, search]);
 
     const isEmpty =
         activeTab === "ALL"
@@ -152,7 +164,7 @@ export default function TreasureHuntListView() {
 
                         {activeTab === "ALL" ? (
                             <TreasureHuntList
-                                hunts={hunts}
+                                hunts={filteredHunts}
                             />
                         ) : (
                             <TreasureHuntAttemptList
