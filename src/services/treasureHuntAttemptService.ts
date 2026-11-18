@@ -47,3 +47,40 @@ export async function finishTreasureHuntAttempt(
         token
     );
 }
+
+
+export async function pauseTreasureHuntAttempt(
+    attemptId: number,
+    totalTime: number,
+    token: string
+): Promise<TreasureHuntAttempt> {
+    return apiFetch<TreasureHuntAttempt>(
+        `/treasure_hunt_attempts/${attemptId}/pause`,
+        {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/merge-patch+json",
+            },
+            body: JSON.stringify({ totalTime }),
+        },
+        token
+    );
+}
+
+
+export async function resumeTreasureHuntAttempt(
+    attemptId: number,
+    token: string
+): Promise<TreasureHuntAttempt> {
+    return apiFetch<TreasureHuntAttempt>(
+        `/treasure_hunt_attempts/${attemptId}/resume`,
+        {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/merge-patch+json",
+            },
+            body: JSON.stringify({}),
+        },
+        token
+    );
+}
