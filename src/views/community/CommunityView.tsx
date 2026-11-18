@@ -11,6 +11,7 @@ import Loading from "../../components/Loading";
 import TeamList from "../../components/community/TeamList.tsx";
 import UserList from "../../components/community/UserList.tsx";
 import useAuthContext from "../../contexts/useAuthContext.ts";
+import {TeamCreateModal} from "../../components/community/TeamCreateModal.tsx";
 
 type CommunityTab = "users" | "teams";
 type TeamTab = "global" | "userTeams";
@@ -128,10 +129,14 @@ export default function CommunityView() {
                     </div>
                     <div className="flex flex-1 flex-row justify-center items-center">
                         {teamTab === "global" ?
-                            (<button className="btn">Rejoindre</button>)
+                            (<button className="btn" onClick={()=> {
+                                const dialog = document.getElementById("team_create_modal") as HTMLDialogElement;
+                                dialog.showModal();
+                            }}>Rejoindre</button>)
                             :
                             (<button className="btn">Créer</button>)
                         }
+                        <TeamCreateModal dialogId={"team_create_modal"} />
                     </div>
                 </div>
             }
