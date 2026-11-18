@@ -3,12 +3,14 @@ import type { Choice, QcmRiddle } from "../../types/riddle";
 
 interface QcmRiddleProps {
     riddle: QcmRiddle;
-    onSubmit: (answer: string, isCorrect: boolean) => void;
+    onSubmit: (answer: string) => void;
+    isSubmitting: boolean;
 }
 
 export default function QcmRiddle({
     riddle,
     onSubmit,
+    isSubmitting
 }: QcmRiddleProps) {
     const [selectedChoice, setSelectedChoice] = useState<number | null>(null);
 
@@ -25,10 +27,7 @@ export default function QcmRiddle({
             return;
         }
 
-        onSubmit(
-            choice.label,
-            choice.isTrue
-        );
+        onSubmit(String(choice.id));
     }
 
     return (
@@ -70,24 +69,19 @@ export default function QcmRiddle({
             {/* Validation */}
             <button
                 type="button"
-                className="
-                    btn 
-                    w-full 
-                    rounded-[13px] 
-                    border-none 
-                    bg-orange-custom 
-                    px-4 py-[15px] 
-                    text-[13px] 
-                    font-black 
-                    text-white 
-                    hover:bg-orange-custom
-                    disabled:cursor-not-allowed 
-                    disabled:opacity-45
-                "
-                disabled={selectedChoice === null}
+                className="btn w-full rounded-xl border-none bg-orange-custom px-4 py-3 text-sm font-black 
+                    text-white hover:bg-orange-custom disabled:cursor-not-allowed disabled:opacity-45"
+                disabled={selectedChoice === null || isSubmitting}
                 onClick={handleSubmit}
             >
-                VALIDER
+                {isSubmitting ? (
+                    <>
+                        <span className="loading loading-spinner loading-sm" />
+                        VÉRIFICATION...
+                    </>
+                ) : (
+                    "VALIDER"
+                )}
             </button>
         </div>
     )

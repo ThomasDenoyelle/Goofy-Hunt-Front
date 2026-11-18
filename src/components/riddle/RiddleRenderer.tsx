@@ -6,31 +6,36 @@ import TextFieldRiddle from "./TextFieldRiddle";
 interface RiddleRendererProps {
     riddle: AnyRiddle;
     onSubmit: (answer: string) => void;
+    isSubmitting: boolean;
 }
 
 export default function RiddleRenderer({
     riddle,
-    onSubmit
+    onSubmit,
+    isSubmitting
 }: RiddleRendererProps) {
     switch (riddle.type) {
 
-        case "QCM":
+        case "multipleChoice":
             return (
                 <QcmRiddle
                     riddle={riddle}
                     onSubmit={onSubmit}
+                    isSubmitting={isSubmitting}
+
                 />
             );
 
-        case "TEXT_FIELD":
+        case "textField":
             return (
                 <TextFieldRiddle
                     riddle={riddle}
                     onSubmit={onSubmit}
+                    isSubmitting={isSubmitting}
                 />
             );
 
-        case "QR_CODE":
+        case "qrCode":
             return (
                 <QrCodeRiddle
                     riddle={riddle}

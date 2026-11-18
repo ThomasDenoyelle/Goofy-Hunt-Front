@@ -4,7 +4,7 @@ import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
 
 interface QrCodeProps {
     riddle: QrCodeRiddle,
-    onSubmit: (answer: string, isCorrect: boolean) => void;
+    onSubmit: (answer: string) => void;
 }
 
 export default function QrCodeRiddle({
@@ -68,13 +68,9 @@ export default function QrCodeRiddle({
                         setIsScanning(false);
                         setError(null);
 
-                        const isCorrect =
-                            scannedValue.trim() ===
-                            riddle.qrCodeValue.trim();
 
                         onSubmitRef.current(
                             scannedValue,
-                            isCorrect
                         );
                     },
                     () => {
@@ -116,7 +112,7 @@ export default function QrCodeRiddle({
                 scannerRef.current = null;
             }
         };
-    }, [isScanning, readerId, riddle.qrCodeValue]);
+    }, [isScanning, readerId]);
 
     function handleScan() {
         setError(null);
@@ -178,7 +174,7 @@ export default function QrCodeRiddle({
             {isScanning ? (
                 <button
                     type="button"
-                    className="btn w-full rounded-[13px] border-none bg-base-300 font-extrabold text-base-content shadow-none hover:bg-base-300"
+                    className="btn w-full rounded-xl border-none bg-base-300 font-extrabold text-base-content shadow-none hover:bg-base-300"
                     onClick={handleCancel}
                 >
                     ANNULER
@@ -186,7 +182,7 @@ export default function QrCodeRiddle({
             ) : (
                 <button
                     type="button"
-                    className="btn w-full rounded-[13px] border-none bg-orange-custom px-4 py-[15px] text-[13px] font-black text-white shadow-none hover:bg-orange-custom"
+                    className="btn w-full rounded-xl border-none bg-orange-custom px-4 py-3 text-sm font-black text-white shadow-none hover:bg-orange-custom"
                     onClick={handleScan}
                 >
                     <i className="fa-solid fa-camera mr-2" />

@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from "react";
 
 interface useTimerProps {
@@ -24,38 +25,26 @@ export default function useTimer({
     }, [initialTime]);
 
     useEffect(() => {
-        if (isPaused) {
-            return;
-        }
+        onTimeChangeRef.current?.(elapsedSeconds);
+    }, [elapsedSeconds]);
+
+    useEffect(() => {
+        if (isPaused) return;
 
         const interval = window.setInterval(() => {
-            setElapsedSeconds((previous) => {
-                const next = previous + 1;
-
-                onTimeChangeRef.current?.(next);
-
-                return next;
-            });
+            setElapsedSeconds(previous => previous + 1);
         }, 1000);
 
-        return () => {
-            window.clearInterval(interval);
-        };
+        return () => window.clearInterval(interval);
     }, [isPaused]);
 
-    function addPenalty(seconds: number) {
-        setElapsedSeconds((previous) => {
-            const next = previous + seconds;
-
-            onTimeChangeRef.current?.(next);
-
-            return next;
-        });
+    function addPenality(seconds: number) {
+        setElapsedSeconds(previous => previous + seconds);
     }
 
     return {
         elapsedSeconds,
-        addPenalty,
+        addPenality,
     };
 }
 
@@ -63,8 +52,5 @@ export function formatTime(totalSeconds: number) {
     const minutes = Math.floor(totalSeconds / 60);
     const seconds = totalSeconds % 60;
 
-    return `${String(minutes).padStart(2, "0")}:${String(
-        seconds
-    ).padStart(2, "0")}`;
+    return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
-

@@ -7,21 +7,27 @@ import type { TreasureHunt } from "../../types/hunt";
 import type { Review } from "../../types/review";
 import { getHuntReviews } from "../../services/reviewService";
 import ReviewList from "../../components/review/ReviewList";
+import JoinHuntModal from "../../components/hunt/JoinHuntModal";
+import { createTreasureHuntAttempt } from "../../services/treasureHuntAttemptService";
+import useAuthContext from "../../contexts/useAuthContext";
 
 export default function TreasureHuntDetailView() {
     const [, setLocation] = useLocation();
-
     const [, params] = useRoute("/hunts/:id");
-
     const huntId = Number(params?.id);
 
     const [hunt, setHunt] = useState<TreasureHunt | null>(null);
-
     const [loading, setLoading] = useState(true);
-
     const [error, setError] = useState<string | null>(null);
 
     const [reviews, setReviews] = useState<Review[]>([]);
+
+    const [isRoomModalOpen, setIsRoomModalOpen] = useState(false);
+
+    const [isCreatingAttempt, setIsCreatingAttempt] = useState(false);
+    const [attemptError, setAttemptError] = useState<string | null>(null);
+
+    const { token } = useAuthContext();
 
     useEffect(() => {
         async function loadHunt() {
@@ -65,6 +71,43 @@ export default function TreasureHuntDetailView() {
 
         loadHunt();
     }, [huntId]);
+
+    function handleParticipate() {
+        /** Ajouter plus tard un affichage différent si il y a une progression */
+        setIsRoomModalOpen(true);
+    }
+
+    async function handlePlaySolo() {
+        if (!token) {
+            setAttemptError("Vous devez être connecté pour participer.");
+            return;
+        }
+
+        try {
+            setIsCreatingAttempt(true);
+            setAttemptError(null);
+
+            const attempt = await createTreasureHuntAttempt(
+                huntId,
+                token
+            );
+
+            console.log("Tentative créée :", attempt);
+
+            setIsRoomModalOpen(false);
+
+            setLocation(`/hunts/${huntId}/gameplay/${attempt.id}`);
+
+        } catch (error) {
+            console.error(error);
+
+            setAttemptError(
+                "Impossible de démarrer la partie. Veuillez réessayer."
+            );
+        } finally {
+            setIsCreatingAttempt(false);
+        }
+    }
 
     if (loading) {
         return (
@@ -141,6 +184,7 @@ export default function TreasureHuntDetailView() {
                     active:translate-y-[3px]
                     active:shadow-[0_1px_0_#000]
                 "
+                onClick={handleParticipate}
             >
                 DÉMARRER
             </button>
@@ -187,6 +231,21 @@ export default function TreasureHuntDetailView() {
             </section>
 
             <ReviewList reviews={reviews} />
+
+            {attemptError && (
+                <p className="text-error text-sm font-bold">
+                    {attemptError}
+                </p>
+            )}
+
+            {isRoomModalOpen && (
+                <JoinHuntModal
+                    huntId={huntId}
+                    onClose={() => setIsRoomModalOpen(false)}
+                    onPlaySolo={handlePlaySolo}
+                    isLoading={isCreatingAttempt}
+                />
+            )}
 
 
         </main>
