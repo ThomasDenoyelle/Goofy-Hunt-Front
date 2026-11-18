@@ -16,7 +16,7 @@ export default function TeamCard({ team }: TeamCardProps) {
 
             <div className="card-body min-w-0 flex-1 gap-0 p-0 pl-[13px]">
                 <h3 className="truncate text-[14px] font-extrabold">
-                    {team.name}
+                    {team.groupName}
                 </h3>
             </div>
 
