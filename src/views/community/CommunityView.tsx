@@ -32,7 +32,7 @@ export default function CommunityView() {
 
     const {searchQuery: teamSearchQuery,setSearchQuery: setTeamSearchQuery, filteredListFromQuery: filteredTeamListFromQuery} = useSearchQuery<Team>({
         objectList: teams,
-        getQuerySubject: (team) => `${team.name}`
+        getQuerySubject: (team) => `${team.groupName}`
     });
 
     const [loading, setLoading] = useState(true);
