@@ -4,7 +4,7 @@ import { useLocation, useRoute } from "wouter";
 
 import useAuthContext from "../../contexts/useAuthContext";
 import { getHunt } from "../../services/treasureHuntService";
-import { finishTreasureHuntAttempt, getTreasureHuntAttempt } from "../../services/treasureHuntAttemptService";
+import { finishTreasureHuntAttempt, getTreasureHuntAttempt, pauseTreasureHuntAttempt } from "../../services/treasureHuntAttemptService";
 import { submitRiddleAttempt } from "../../services/riddleAttemptService";
 
 import type { TreasureHunt, TreasureHuntAttempt } from "../../types/hunt";
@@ -45,11 +45,12 @@ export default function GameplayView() {
     const [isFinishing, setIsFinishing] = useState(false);
     const [completionError, setCompletionError] = useState<string | null>(null);
 
+    const [isPausing, setIsPausing] = useState(false);
+    const [pauseError, setPauseError] = useState<string | null>(null);
+
     const { elapsedSeconds, addPenality } = useTimer({
-        isPaused:
-            isLoading ||
-            gameplayStep !== "RIDDLE" ||
-            isSubmitting,
+        initialTime: attempt?.totalTime ?? 0,
+        isPaused: isLoading || gameplayStep !== "RIDDLE" || isSubmitting,
     });
 
     const currentRiddle = hunt?.riddles[currentRiddleIndex] ?? null;
@@ -71,6 +72,8 @@ export default function GameplayView() {
                     getHunt(huntId),
                     getTreasureHuntAttempt(attemptId, token!)
                 ]);
+
+                setRiddleStartSeconds(attemptData.totalTime ?? 0);
 
                 if (attemptData.treasureHunt.id !== huntData.id) {
                     throw new Error("Cette tentative ne correspond pas à cette chasse.");
@@ -201,9 +204,31 @@ export default function GameplayView() {
         setGameplayStep("RIDDLE");
     }
 
-    function handlePause() {
-        setLocation(`/hunts/${huntId}`);
+    async function handlePause() {
+        if (!attempt || !token || isPausing) return;
+        
+        try {
+            setIsPausing(true);
+            setPauseError(null);
 
+            await pauseTreasureHuntAttempt(
+                attempt.id,
+                elapsedSeconds,
+                token
+            );
+
+            setLocation(`/hunts/${huntId}`);
+        } catch (error) {
+            console.error("Erreur lors de la mise en pause :", error);
+
+            setPauseError(
+                error instanceof Error
+                    ? error.message
+                    : "Impossible de mettre la chasse en pause."
+            );
+        } finally {
+            setIsPausing(false);
+        }
     }
     if (isLoading) {
         return (
@@ -299,6 +324,12 @@ export default function GameplayView() {
                         elapsedTime={formatTime(elapsedSeconds)}
                         onRetry={handleRetry}
                     />
+                )}
+
+                {pauseError && (
+                    <p className="alert alert-error">
+                        {pauseError}
+                    </p>
                 )}
 
                 {gameplayStep === "SUCCESS" && (

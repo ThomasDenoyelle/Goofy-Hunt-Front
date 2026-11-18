@@ -8,7 +8,7 @@ import type { Review } from "../../types/review";
 import { getHuntReviews } from "../../services/reviewService";
 import ReviewList from "../../components/review/ReviewList";
 import JoinHuntModal from "../../components/hunt/JoinHuntModal";
-import { createTreasureHuntAttempt } from "../../services/treasureHuntAttemptService";
+import { createTreasureHuntAttempt, resumeTreasureHuntAttempt } from "../../services/treasureHuntAttemptService";
 import useAuthContext from "../../contexts/useAuthContext";
 
 export default function TreasureHuntDetailView() {
@@ -93,13 +93,23 @@ export default function TreasureHuntDetailView() {
         loadHunt();
     }, [currentUserId, huntId, token]);
 
-    function handleParticipate() {
-        if (existingAttempt) {
-            setLocation(`/hunts/${huntId}/gameplay/${existingAttempt.id}`);
+    async function handleParticipate() {
+        if (!existingAttempt) {
+            setIsRoomModalOpen(true);
             return;
         }
 
-        setIsRoomModalOpen(true);
+        if (!token) return;
+
+        try {
+            if (existingAttempt.status === "PAUSED") {
+                await resumeTreasureHuntAttempt(existingAttempt.id, token);
+            }
+
+            setLocation(`/hunts/${huntId}/gameplay/${existingAttempt.id}`);
+        } catch (error) {
+            console.error("Erreur lors de la reprise :", error);
+        }
     }
 
     async function handlePlaySolo() {
@@ -190,7 +200,7 @@ export default function TreasureHuntDetailView() {
                 type="button"
                 className="w-full min-h-[58px] my-5 border-3 border-black rounded-full
                     bg-secondary text-primary-content text-xl shadow-[0_4px_0_#000] 
-                    transition-all duration-100 active:translate-y-[3px]"
+                    transition-all duration-100 active:translate-y-[3px] active:shadow-[0_1px_0_#000]"
                 onClick={handleParticipate}
             >
                 {existingAttempt ? "REPRENDRE" : "DÉMARRER"}
