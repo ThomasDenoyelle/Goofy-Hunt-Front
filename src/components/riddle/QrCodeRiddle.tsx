@@ -38,6 +38,22 @@ export default function QrCodeRiddle({
 
         scannerRef.current = scanner;
 
+        const stopAndClearScanner = async () => {
+            if (!started) {
+                return;
+            }
+            started = false;
+
+            try {
+                if (scanner.isScanning) {
+                    await scanner.stop();
+                }
+                scanner.clear();
+            } catch {
+                // Ignore les erreurs si le DOM est déjà démonté ou le scanner arrêté
+            }
+        }
+
         async function startScanner() {
             try {
                 await scanner.start(
@@ -55,14 +71,8 @@ export default function QrCodeRiddle({
                         }
 
                         active = false;
+                        await stopAndClearScanner();
 
-                        try {
-                            await scanner.stop();
-                        } catch {
-                            // Le scanner peut déjà être arrêté.
-                        }
-
-                        scanner.clear();
                         scannerRef.current = null;
 
                         setIsScanning(false);
@@ -82,13 +92,13 @@ export default function QrCodeRiddle({
                 started = true;
 
                 if (!active) {
-                    await scanner.stop();
-                    scanner.clear();
+                    await stopAndClearScanner();
                 }
 
             } catch {
                 if (active) {
                     active = false;
+                    started = false;
                     setIsScanning(false);
                     setError(
                         "Impossible d'accéder à la caméra. Vérifiez les autorisations de votre navigateur."
@@ -101,12 +111,7 @@ export default function QrCodeRiddle({
 
         return () => {
             active = false;
-
-            if (started) {
-                void scanner.stop()
-                    .then(() => scanner.clear())
-                    .catch(() => {});
-            }
+            void stopAndClearScanner();
 
             if (scannerRef.current === scanner) {
                 scannerRef.current = null;
