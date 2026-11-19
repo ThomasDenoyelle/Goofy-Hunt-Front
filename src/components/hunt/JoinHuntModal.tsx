@@ -49,8 +49,9 @@ export default function JoinHuntModal({
                             bg-orange-custom text-black font-black
                             shadow-[0_4px_0_#000]
                             hover:bg-orange-custom
-                            active:translate-y-1"
+                            active:shadow-[0_1px_0_#000]"
                         onClick={onPlaySolo}
+                        disabled={isLoading}
                     >
                         {isLoading ? (
                             <>
@@ -77,7 +78,7 @@ export default function JoinHuntModal({
                             bg-cream-custom text-black font-black
                             shadow-[0_4px_0_#000]
                             hover:bg-cream-custom
-                            active:translate-y-1"
+                            active:shadow-[0_1px_0_#000]"
                         onClick={onClose}
                     >
                         <i className="fas fa-users" aria-hidden="true"></i>

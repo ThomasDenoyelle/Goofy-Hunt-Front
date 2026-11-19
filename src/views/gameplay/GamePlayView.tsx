@@ -4,17 +4,16 @@ import { useLocation, useRoute } from "wouter";
 
 import useAuthContext from "../../contexts/useAuthContext";
 import { getHunt } from "../../services/treasureHuntService";
-import { finishTreasureHuntAttempt, getTreasureHuntAttempt } from "../../services/treasureHuntAttemptService";
+import { finishTreasureHuntAttempt, getTreasureHuntAttempt, pauseTreasureHuntAttempt } from "../../services/treasureHuntAttemptService";
 import { submitRiddleAttempt } from "../../services/riddleAttemptService";
 
-import type { TreasureHunt } from "../../types/hunt";
-import type { TreasureHuntAttempt } from "../../types/hunt";
+import type { TreasureHunt, TreasureHuntAttempt } from "../../types/hunt";
 import useTimer, { formatTime } from "../../hooks/useTimer";
 import RiddleRenderer from "../../components/riddle/RiddleRenderer";
 import SuccessResult from "../../components/hunt/result/SuccessResult";
 import FailureResult from "../../components/hunt/result/FailureResult";
 
-type GameplayStep = "RIDDLE" | "SUCCESS" | "FAILURE" | "PAUSED";
+type GameplayStep = "RIDDLE" | "SUCCESS" | "FAILURE";
 
 export default function GameplayView() {
     const [, params] = useRoute("/hunts/:id/gameplay/:attemptId");
@@ -46,11 +45,12 @@ export default function GameplayView() {
     const [isFinishing, setIsFinishing] = useState(false);
     const [completionError, setCompletionError] = useState<string | null>(null);
 
+    const [isPausing, setIsPausing] = useState(false);
+    const [pauseError, setPauseError] = useState<string | null>(null);
+
     const { elapsedSeconds, addPenality } = useTimer({
-        isPaused:
-            isLoading ||
-            gameplayStep !== "RIDDLE" ||
-            isSubmitting,
+        initialTime: attempt?.totalTime ?? 0,
+        isPaused: isLoading || gameplayStep !== "RIDDLE" || isSubmitting,
     });
 
     const currentRiddle = hunt?.riddles[currentRiddleIndex] ?? null;
@@ -73,12 +73,29 @@ export default function GameplayView() {
                     getTreasureHuntAttempt(attemptId, token!)
                 ]);
 
+                setRiddleStartSeconds(attemptData.totalTime ?? 0);
+
                 if (attemptData.treasureHunt.id !== huntData.id) {
                     throw new Error("Cette tentative ne correspond pas à cette chasse.");
                 }
 
+                const riddleAttempts = attemptData.riddleAttempts ?? [];
+
+                // Recherche de la première énigme qui n'a pas encore été réussie.
+                const nextRiddleIndex = huntData.riddles.findIndex((riddle) =>
+                    !riddleAttempts.some(
+                        (riddleAttempt) =>
+                            riddleAttempt.riddle?.id === riddle.id &&
+                            riddleAttempt.isValid
+                    )
+                );
+
                 setHunt(huntData);
                 setAttempt(attemptData);
+                setCurrentRiddleIndex(nextRiddleIndex);
+
+                // On démarre directement sur l'énigme à reprendre.
+                setGameplayStep("RIDDLE");
             } catch (error) {
                 console.error(error);
                 setError("Impossible de charger votre partie.");
@@ -101,7 +118,6 @@ export default function GameplayView() {
             setSubmissionError(null);
             setLastAnswer(answer);
 
-            // Temps consacré à cette énigme, pénalités comprises.
             const solvingTime = Math.max(
                 0,
                 elapsedSeconds - riddleStartSeconds
@@ -117,7 +133,7 @@ export default function GameplayView() {
                 token
             );
             setLastSolvingTime(result.solvingTime ?? solvingTime);
-            console.log("Validation : ", result.isValid)
+            console.log("Validation : ", result.isValid);
 
             if (result.isValid) {
                 setGameplayStep("SUCCESS");
@@ -161,10 +177,7 @@ export default function GameplayView() {
 
                 console.log("Tentative terminée :", finishedAttempt);
 
-                setLocation(
-                    `/hunts/${huntId}/finished/${attempt.id}`
-                );
-
+                setLocation(`/hunts/${huntId}/finished/${attempt.id}`);
             } catch (error) {
                 console.error("Erreur lors de la finalisation :", error);
 
@@ -180,7 +193,7 @@ export default function GameplayView() {
             return;
         }
 
-        // Il reste des énigmes.
+        // Passage à l'énigme suivante.
         setRiddleStartSeconds(elapsedSeconds);
         setCurrentRiddleIndex(nextIndex);
 
@@ -191,15 +204,32 @@ export default function GameplayView() {
         setGameplayStep("RIDDLE");
     }
 
-    // Pause depuis l'écran de réussite.
-    function handlePause() {
-        setGameplayStep("PAUSED");
-    }
+    async function handlePause() {
+        if (!attempt || !token || isPausing) return;
+        
+        try {
+            setIsPausing(true);
+            setPauseError(null);
 
-    function handleResume() {
-        setGameplayStep("SUCCESS");
-    }
+            await pauseTreasureHuntAttempt(
+                attempt.id,
+                elapsedSeconds,
+                token
+            );
 
+            setLocation(`/hunts/${huntId}`);
+        } catch (error) {
+            console.error("Erreur lors de la mise en pause :", error);
+
+            setPauseError(
+                error instanceof Error
+                    ? error.message
+                    : "Impossible de mettre la chasse en pause."
+            );
+        } finally {
+            setIsPausing(false);
+        }
+    }
     if (isLoading) {
         return (
             <div className="flex flex-1 items-center justify-center">
@@ -296,6 +326,12 @@ export default function GameplayView() {
                     />
                 )}
 
+                {pauseError && (
+                    <p className="alert alert-error">
+                        {pauseError}
+                    </p>
+                )}
+
                 {gameplayStep === "SUCCESS" && (
                     <SuccessResult
                         riddle={currentRiddle}
@@ -318,21 +354,6 @@ export default function GameplayView() {
                     <p className="text-error font-bold">
                         {completionError}
                     </p>
-                )}
-
-                {gameplayStep === "PAUSED" && (
-                    <div className="flex flex-col items-center gap-4">
-                        <h2 className="text-2xl font-bold">
-                            Partie en pause
-                        </h2>
-
-                        <button
-                            className="btn btn-primary"
-                            onClick={handleResume}
-                        >
-                            Reprendre
-                        </button>
-                    </div>
                 )}
             </section>
         </main>
