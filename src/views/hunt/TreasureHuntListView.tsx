@@ -66,7 +66,7 @@ export default function TreasureHuntListView() {
 
     const isEmpty =
         activeTab === "ALL"
-            ? hunts.length === 0
+            ? filteredHunts.length === 0
             : filteredAttempts.length === 0;
 
     return (
@@ -127,8 +127,11 @@ export default function TreasureHuntListView() {
                         setSearch(event.target.value)
                     }
                     placeholder={
-                        activeTab === "ALL" ? 
-                            "Rechercher une hunt..." : "Rechercher une chasse en cours..."
+                        activeTab === "ALL"
+                            ? "Rechercher une hunt..."
+                            : activeTab === "IN_PROGRESS"
+                            ? "Rechercher une chasse en cours..."
+                            : "Rechercher une chasse terminée..."
                     }
                     className="grow bg-transparent text-sm outline-none"
                 />
