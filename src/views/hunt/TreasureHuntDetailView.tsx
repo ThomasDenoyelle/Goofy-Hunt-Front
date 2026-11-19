@@ -208,7 +208,7 @@ export default function TreasureHuntDetailView() {
 
             <button
                 type="button"
-                className="w-full min-h-[58px] my-5 border-3 border-black rounded-full
+                className="btn w-full min-h-[58px] my-5 border-3 border-black rounded-full
                     bg-secondary text-primary-content text-xl shadow-[0_4px_0_#000] 
                     transition-all duration-100 active:translate-y-[3px] active:shadow-[0_1px_0_#000]"
                 onClick={handleParticipate}

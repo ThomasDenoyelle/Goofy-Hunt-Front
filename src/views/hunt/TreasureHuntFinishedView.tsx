@@ -116,7 +116,7 @@ export default function TreasureHuntFinishedView() {
                         href={`/hunts/${huntId}/reviews`}
                         className="btn min-h-12 rounded-[28px] border-[3px] border-black bg-orange-custom text-[13px] font-black text-cream-custom no-underline hover:bg-orange-custom"
                     >
-                        VOIR MON AVIS
+                        VOIR LES AVIS
                     </Link>
 
                     <Link
