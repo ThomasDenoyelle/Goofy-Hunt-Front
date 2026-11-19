@@ -18,6 +18,7 @@ import UserProfilView from './views/user/UserProfilView';
 import Header from "./components/layout/Header.tsx";
 import BottomDock from "./components/layout/BottomDock.tsx";
 import GameplayView from './views/gameplay/GamePlayView.tsx';
+import ReviewCreateView from './views/review/ReviewCreateView';
 
 const RootRouter = () => {
   const { isAuthenticated } = useAuthContext();
@@ -41,6 +42,7 @@ function App() {
                     <ProtectedRoute path="/users/me/edit" component={MeProfilEditView} />
                     <ProtectedRoute path="/hunts" component={TreasureHuntListView} />
                     <ProtectedRoute path="/hunts/:id/gameplay/:attemptId" component={GameplayView} />
+                    <ProtectedRoute path="/hunts/:id/reviews/new" component={ReviewCreateView} />
                     <ProtectedRoute path="/hunts/:id" component={TreasureHuntDetailView} />
                     <ProtectedRoute path="/users/:id" component={UserProfilView} />
                     <ProtectedRoute path="/community" component={CommunityView} />
