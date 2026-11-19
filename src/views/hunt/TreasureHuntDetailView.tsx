@@ -7,8 +7,8 @@ import type { TreasureHunt, TreasureHuntAttempt } from "../../types/hunt";
 import type { Review } from "../../types/review";
 import { getHuntReviews, deleteReview } from "../../services/reviewService";
 import ReviewList from "../../components/review/ReviewList";
-import ReviewFormModal from "../../components/review/ReviewFormModal";
 import DeleteReviewModal from "../../components/review/DeleteReviewModal";
+import ReviewFormModal from "../../components/review/ReviewFormModal";
 import JoinHuntModal from "../../components/hunt/JoinHuntModal";
 import {
     createTreasureHuntAttempt,
@@ -322,6 +322,15 @@ export default function TreasureHuntDetailView() {
                     </div>
                 </div>
             </section>
+
+            <button
+                type="button"
+                className="btn mb-4 min-h-12 w-full rounded-[28px] border-[3px] border-black bg-cream-custom text-[13px] font-black text-orange-custom hover:bg-cream-custom"
+                onClick={() => setIsReviewModalOpen(true)}
+            >
+                <i className="fa-solid fa-pen-nib" />
+                {hasReviewed ? "MODIFIER L'AVIS" : "ÉCRIRE UN AVIS"}
+            </button>
 
             <button
                 type="button"
