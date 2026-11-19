@@ -75,7 +75,6 @@ export default function TreasureHuntDetailView() {
     }, [huntId]);
 
     function handleParticipate() {
-        /** Ajouter plus tard un affichage différent si il y a une progression */
         setIsRoomModalOpen(true);
     }
 
@@ -89,6 +88,7 @@ export default function TreasureHuntDetailView() {
             console.error(error);
         }
     }
+
 
     async function handlePlaySolo() {
         if (!token) {
@@ -264,6 +264,16 @@ export default function TreasureHuntDetailView() {
                     {attemptError}
                 </p>
             )}
+
+            {isReviewModalOpen && (
+                <ReviewFormModal
+                    huntId={huntId}
+                    huntTitle={hunt.title}
+                    onClose={() => setIsReviewModalOpen(false)}
+                    onCreated={handleReviewCreated}
+                />
+            )}
+
 
             {isReviewModalOpen && (
                 <ReviewFormModal
