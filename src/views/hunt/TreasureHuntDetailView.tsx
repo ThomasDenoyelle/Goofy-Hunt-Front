@@ -366,6 +366,16 @@ export default function TreasureHuntDetailView() {
                 />
             )}
 
+            <ReviewList
+                hunt={hunt}
+                currentUserId={currentUser?.id}
+                onEditReview={() => setIsReviewModalOpen(true)}
+                onDeleteReview={() => setIsDeleteModalOpen(true)}
+            />
+
+            {attemptError && (
+                <p className="text-error text-sm font-bold">{attemptError}</p>
+            )}
 
             {isReviewModalOpen && (
                 <ReviewFormModal
@@ -376,8 +386,8 @@ export default function TreasureHuntDetailView() {
                     onCreated={handleReviewCreated}
                 />
             )}
-            
-            {!existingAttempt && !hasCompletedAttempt && isRoomModalOpen && (
+
+            {!existingAttempt && isRoomModalOpen && (
                 <JoinHuntModal
                     huntId={huntId}
                     onClose={() => setIsRoomModalOpen(false)}
