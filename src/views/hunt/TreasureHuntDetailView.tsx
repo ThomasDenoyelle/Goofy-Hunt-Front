@@ -7,6 +7,7 @@ import type { TreasureHunt, TreasureHuntAttempt } from "../../types/hunt";
 import type { Review } from "../../types/review";
 import { getHuntReviews } from "../../services/reviewService";
 import ReviewList from "../../components/review/ReviewList";
+import ReviewFormModal from "../../components/review/ReviewFormModal";
 import JoinHuntModal from "../../components/hunt/JoinHuntModal";
 import { createTreasureHuntAttempt, resumeTreasureHuntAttempt } from "../../services/treasureHuntAttemptService";
 import useAuthContext from "../../contexts/useAuthContext";
@@ -24,6 +25,7 @@ export default function TreasureHuntDetailView() {
     const [reviews, setReviews] = useState<Review[]>([]);
 
     const [isRoomModalOpen, setIsRoomModalOpen] = useState(false);
+    const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
 
     const [isCreatingAttempt, setIsCreatingAttempt] = useState(false);
     const [attemptError, setAttemptError] = useState<string | null>(null);
@@ -130,6 +132,18 @@ export default function TreasureHuntDetailView() {
         }
     }
 
+    async function handleReviewCreated() {
+        setIsReviewModalOpen(false);
+
+        try {
+            const huntData = await getHunt(huntId);
+            setHunt(huntData);
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+
     async function handlePlaySolo() {
         if (!token) {
             setAttemptError("Vous devez être connecté pour participer.");
@@ -156,6 +170,10 @@ export default function TreasureHuntDetailView() {
             setIsCreatingAttempt(false);
         }
     }
+
+    const hasReviewed = hunt?.reviews?.some(
+        (review) => review.reviewer?.id === currentUser?.id
+    ) ?? false;
 
     if (loading) {
         return (
@@ -271,6 +289,15 @@ export default function TreasureHuntDetailView() {
 
             </section>
 
+            <button
+                type="button"
+                className="btn mb-4 min-h-12 w-full rounded-[28px] border-[3px] border-black bg-cream-custom text-[13px] font-black text-orange-custom hover:bg-cream-custom"
+                onClick={() => setIsReviewModalOpen(true)}
+            >
+                <i className="fa-solid fa-pen-nib" />
+                {hasReviewed ? "MODIFIER L'AVIS" : "ÉCRIRE UN AVIS"}
+            </button>
+
             <ReviewList hunt={hunt} />
 
             {attemptError && (
@@ -279,6 +306,15 @@ export default function TreasureHuntDetailView() {
                 </p>
             )}
 
+            {isReviewModalOpen && (
+                <ReviewFormModal
+                    huntId={huntId}
+                    huntTitle={hunt.title}
+                    onClose={() => setIsReviewModalOpen(false)}
+                    onCreated={handleReviewCreated}
+                />
+            )}
+            
             {!existingAttempt && !hasCompletedAttempt && isRoomModalOpen && (
                 <JoinHuntModal
                     huntId={huntId}
