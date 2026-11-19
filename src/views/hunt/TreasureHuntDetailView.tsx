@@ -148,6 +148,7 @@ export default function TreasureHuntDetailView() {
         }
     }
 
+
     async function handlePlaySolo() {
         if (!token) {
             setAttemptError("Vous devez être connecté pour participer.");
@@ -328,6 +329,16 @@ export default function TreasureHuntDetailView() {
                     {attemptError}
                 </p>
             )}
+
+            {isReviewModalOpen && (
+                <ReviewFormModal
+                    huntId={huntId}
+                    huntTitle={hunt.title}
+                    onClose={() => setIsReviewModalOpen(false)}
+                    onCreated={handleReviewCreated}
+                />
+            )}
+
 
             {isReviewModalOpen && (
                 <ReviewFormModal
