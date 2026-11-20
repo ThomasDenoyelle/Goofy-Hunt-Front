@@ -40,6 +40,17 @@ export async function getTeamsUserOwnerOf(token: string): Promise<Team[]> {
     return data.member ?? data["hydra:member"] ?? []
 }
 
+export async function getTeam(id: string, token: string): Promise<Team> {
+    return apiFetch(
+        "/player_groups/" + id,
+        {
+            headers: {
+                "Authorization": `Bearer ${token}`,
+            },
+        }
+    );
+}
+
 export async function addTeam(teamName: string, token: string): Promise<void> {
     await apiFetch<void>(
         "/player_groups",
