@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 
 import type { TreasureHunt } from "../../types/hunt";
 import type { Review } from "../../types/review";
+import Pagination from "../common/Pagination";
 import ReviewCard from "./ReviewCard";
 
 const REVIEWS_PER_PAGE = 10;
@@ -90,37 +91,12 @@ export default function ReviewList({
                 </div>
             )}
 
-            {/* PAGINATION (au-delà de 10 avis) */}
-            {sortedReviews.length > REVIEWS_PER_PAGE && (
-                <nav
-                    className="mt-4 flex items-center justify-center gap-3"
-                    aria-label="Pagination des avis"
-                >
-                    <button
-                        type="button"
-                        className="btn btn-circle btn-sm border-2 border-black bg-cream-custom text-black hover:bg-cream-custom disabled:opacity-40"
-                        onClick={() => goToPage(currentPage - 1)}
-                        disabled={currentPage === 1}
-                        aria-label="Page précédente"
-                    >
-                        <i className="fa-solid fa-chevron-left" />
-                    </button>
-
-                    <span className="text-sm font-bold">
-                        Page {currentPage} / {totalPages}
-                    </span>
-
-                    <button
-                        type="button"
-                        className="btn btn-circle btn-sm border-2 border-black bg-cream-custom text-black hover:bg-cream-custom disabled:opacity-40"
-                        onClick={() => goToPage(currentPage + 1)}
-                        disabled={currentPage === totalPages}
-                        aria-label="Page suivante"
-                    >
-                        <i className="fa-solid fa-chevron-right" />
-                    </button>
-                </nav>
-            )}
+            {/* PAGINATION */}
+            <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={goToPage}
+            />
 
         </section>
     );
