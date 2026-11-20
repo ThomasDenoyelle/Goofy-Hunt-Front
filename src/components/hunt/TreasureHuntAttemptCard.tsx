@@ -16,7 +16,7 @@ export default function TreasureHuntAttemptCard({ huntAttempt }: HuntCardProps) 
 
     return (
         <Link href={`/hunts/${huntAttempt.treasureHunt.id}`}>
-            <div className="card w-full rounded-xl bg-grey-custom p-4 shadow-sm">
+            <div className="card w-full rounded-xl bg-grey-custom p-4 shadow-sm bg-base-100 hover:bg-base-200/60 border border-base-300">
                 <div className="flex gap-3">
                     <div>
                         <i className="fas fa-map-location-dot rounded-xl bg-primary p-2 text-white"></i>
