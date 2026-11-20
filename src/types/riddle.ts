@@ -13,6 +13,7 @@ export interface Riddle {
     placeDescription: string;
     treasureHunt: TreasureHunt;
     type: RiddleType;
+    placePhotoName: string | null;
 }
 
 export interface Choice {
