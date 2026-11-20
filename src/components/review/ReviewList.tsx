@@ -2,10 +2,12 @@ import type { TreasureHunt } from "../../types/hunt";
 import type { Review } from "../../types/review";
 import ReviewCard from "./ReviewCard";
 
+// Plus récent en premier : par date de l'avis (reviewDate) si l'API la fournit,
+// sinon par id (les ids auto-incrémentés suivent l'ordre de création).
 function sortByNewest(reviews: Review[]): Review[] {
     return [...reviews].sort((a, b) => {
-        if (a.createdAt && b.createdAt) {
-            return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        if (a.reviewDate && b.reviewDate) {
+            return new Date(b.reviewDate).getTime() - new Date(a.reviewDate).getTime();
         }
 
         return b.id - a.id;
