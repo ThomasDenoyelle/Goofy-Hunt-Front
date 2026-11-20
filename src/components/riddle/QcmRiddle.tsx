@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Choice, QcmRiddle } from "../../types/riddle";
+import PlacePhoto from "./PlacePhoto";
 
 interface QcmRiddleProps {
     riddle: QcmRiddle;
@@ -57,6 +58,7 @@ export default function QcmRiddle({
                 <p className="text-sm leading-relaxed text-base-content/80">
                     {riddle.placeDescription}
                 </p>
+                <PlacePhoto photoName={riddle.placePhotoName} />
             </div>
 
             {/* Réponses */}
