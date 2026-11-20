@@ -1,11 +1,18 @@
 import {useState} from "react";
-import {addTeam} from "../../services/teamService.ts";
 import useAuthContext from "../../contexts/useAuthContext.ts";
+import {useLocation} from "wouter";
 
 export function TeamJoinModal({dialogId} : {dialogId: string}) {
     const [code, setCode] = useState("")
     const {token} = useAuthContext();
+    const [, setLocation] = useLocation();
 
+    const handleJoin = async (e : Event) => {
+        e.preventDefault();
+        if (!code || !token) return;
+        //const teamData = await joinTeam(code, token);
+        // setLocation("/teams/" + teamData.id);
+    }
 
     return (
         <dialog id={dialogId} className="modal">
@@ -20,7 +27,7 @@ export function TeamJoinModal({dialogId} : {dialogId: string}) {
                 />
                 <form method="dialog" className="flex justify-center gap-4">
                     <button className="btn">Annuler</button>
-                    <button type="submit" className="btn" onClick={}>Rejoindre</button>
+                    <button type="submit" className="btn" onClick={handleJoin}>Rejoindre</button>
                 </form>
             </div>
         </dialog>
