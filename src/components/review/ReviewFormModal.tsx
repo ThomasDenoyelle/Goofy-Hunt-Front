@@ -6,6 +6,7 @@ import ReviewForm from "./ReviewForm";
 interface ReviewFormModalProps {
     huntId: number;
     huntTitle: string;
+    review?: Review;
     onClose: () => void;
     onCreated: (review: Review) => void;
 }
@@ -13,6 +14,7 @@ interface ReviewFormModalProps {
 export default function ReviewFormModal({
     huntId,
     huntTitle,
+    review,
     onClose,
     onCreated,
 }: ReviewFormModalProps) {
@@ -51,7 +53,7 @@ export default function ReviewFormModal({
                     </div>
 
                     <h2 id="review-form-title" className="mb-1 text-2xl font-black">
-                        DONNER MON AVIS
+                        {review ? "MODIFIER MON AVIS" : "DONNER MON AVIS"}
                     </h2>
 
                     <p className="m-0 text-sm font-bold text-orange-custom">
@@ -61,6 +63,7 @@ export default function ReviewFormModal({
 
                 <ReviewForm
                     huntId={huntId}
+                    review={review}
                     onSuccess={onCreated}
                     onCancel={onClose}
                 />

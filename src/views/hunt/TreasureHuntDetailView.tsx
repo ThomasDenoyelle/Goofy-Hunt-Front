@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
 import { useLocation, useRoute } from "wouter";
 
-import { getHunt, getHuntAttempts } from "../../services/treasureHuntService";
+import { getHunt } from "../../services/treasureHuntService";
 
-import type { TreasureHunt, TreasureHuntAttempt } from "../../types/hunt";
+import type { TreasureHunt } from "../../types/hunt";
 import type { Review } from "../../types/review";
 import { getHuntReviews } from "../../services/reviewService";
 import ReviewList from "../../components/review/ReviewList";
 import ReviewFormModal from "../../components/review/ReviewFormModal";
 import JoinHuntModal from "../../components/hunt/JoinHuntModal";
-import { createTreasureHuntAttempt, resumeTreasureHuntAttempt } from "../../services/treasureHuntAttemptService";
+import { createTreasureHuntAttempt } from "../../services/treasureHuntAttemptService";
 import useAuthContext from "../../contexts/useAuthContext";
 
 export default function TreasureHuntDetailView() {
@@ -29,12 +29,7 @@ export default function TreasureHuntDetailView() {
     const [isCreatingAttempt, setIsCreatingAttempt] = useState(false);
     const [attemptError, setAttemptError] = useState<string | null>(null);
 
-    const [existingAttempt, setExistingAttempt] = useState<TreasureHuntAttempt | null>(null);
-
-    const [isResuming, setIsResuming] = useState(false);
-
     const { token, currentUser } = useAuthContext();
-    const currentUserId = currentUser?.id ?? null;
 
     useEffect(() => {
         async function loadHunt() {
@@ -45,38 +40,20 @@ export default function TreasureHuntDetailView() {
                 const huntData = await getHunt(huntId);
 
                 if (!huntData) {
-                    setError("Cette chasse n'existe pas.");
+                    setError(
+                        "Cette chasse n'existe pas."
+                    );
+
                     return;
                 }
 
                 setHunt(huntData);
-
-                if (token && currentUserId !== null) {
-                    const attempts = await getHuntAttempts(
-                        currentUserId,
-                        huntId,
-                        token
-                    );
-
-                    const resumableAttempts = attempts
-                        .filter(
-                            (attempt) =>
-                                attempt.status === "IN_PROGRESS" ||
-                                attempt.status === "PAUSED"
-                        )
-                        .sort(
-                            (a, b) =>
-                                new Date(b.startedAt).getTime() -
-                                new Date(a.startedAt).getTime()
-                        );
-
-                    setExistingAttempt(resumableAttempts[0] ?? null);
-                } else {
-                    setExistingAttempt(null);
-                }
             } catch (error) {
                 console.error(error);
-                setError("Impossible de charger la chasse.");
+
+                setError(
+                    "Impossible de charger la chasse."
+                );
             } finally {
                 setLoading(false);
             }
@@ -95,33 +72,11 @@ export default function TreasureHuntDetailView() {
         loadReviews();
 
         loadHunt();
-    }, [currentUserId, huntId, token]);
+    }, [huntId]);
 
-    async function handleParticipate() {
-        if (!existingAttempt) {
-            setIsRoomModalOpen(true);
-            return;
-        }
-
-        if (!token || isResuming) return;
-
-        try {
-            setIsResuming(true);
-            if (existingAttempt.status === "PAUSED") {
-                await resumeTreasureHuntAttempt(existingAttempt.id, token);
-            }
-
-            setLocation(`/hunts/${huntId}/gameplay/${existingAttempt.id}`);
-        } catch (error) {
-            console.error("Erreur lors de la reprise :", error);
-            setError(
-                error instanceof Error
-                    ? error.message
-                    : "Impossible de récupérer votre partie."
-            );
-        } finally {
-            setIsResuming(false);
-        }
+    function handleParticipate() {
+        /** Ajouter plus tard un affichage différent si il y a une progression */
+        setIsRoomModalOpen(true);
     }
 
     async function handleReviewCreated() {
@@ -135,7 +90,6 @@ export default function TreasureHuntDetailView() {
         }
     }
 
-
     async function handlePlaySolo() {
         if (!token) {
             setAttemptError("Vous devez être connecté pour participer.");
@@ -146,10 +100,15 @@ export default function TreasureHuntDetailView() {
             setIsCreatingAttempt(true);
             setAttemptError(null);
 
-            const attempt = await createTreasureHuntAttempt(huntId,token);
+            const attempt = await createTreasureHuntAttempt(
+                huntId,
+                token
+            );
+
             console.log("Tentative créée :", attempt);
 
             setIsRoomModalOpen(false);
+
             setLocation(`/hunts/${huntId}/gameplay/${attempt.id}`);
 
         } catch (error) {
@@ -163,9 +122,10 @@ export default function TreasureHuntDetailView() {
         }
     }
 
-    const hasReviewed = hunt?.reviews?.some(
+    const userReview = hunt?.reviews?.find(
         (review) => review.reviewer?.id === currentUser?.id
-    ) ?? false;
+    );
+    const hasReviewed = userReview !== undefined;
 
     if (loading) {
         return (
@@ -226,27 +186,31 @@ export default function TreasureHuntDetailView() {
 
             <button
                 type="button"
-                className="btn w-full min-h-[58px] my-5 border-3 border-black rounded-full
-                    bg-secondary text-primary-content text-xl shadow-[0_4px_0_#000] 
-                    transition-all duration-100 active:translate-y-[3px] active:shadow-[0_1px_0_#000]"
+                className="
+                    w-full
+                    min-h-[58px]
+                    my-[18px]
+                    border-[3px]
+                    border-black
+                    rounded-[30px]
+                    bg-secondary
+                    text-primary-content
+                    text-[20px]
+                    shadow-[0_4px_0_#000]
+                    transition-all
+                    duration-100
+                    active:translate-y-[3px]
+                    active:shadow-[0_1px_0_#000]
+                "
                 onClick={handleParticipate}
             >
-                {isResuming ? (
-                    <>
-                        <span className="loading loading-spinner loading-sm"></span>
-                        Récupération de votre partie...
-                    </>
-                ) : existingAttempt ? (
-                    "REPRENDRE"
-                ) : (
-                    "DÉMARRER"
-                )}
+                DÉMARRER
             </button>
 
             {/* Informations */}
             <section className="grid grid-cols-2 gap-2.5 my-5">
 
-                <div className="card bg-base-100 border-3 border-black rounded-2xl">
+                <div className="card bg-base-100 border-[3px] border-black rounded-[18px]">
                     <div className="card-body p-3.5 flex-row items-center gap-2.5">
 
                         <i className="fa-solid fa-list-check text-xl text-secondary"></i>
@@ -256,7 +220,7 @@ export default function TreasureHuntDetailView() {
                                 {hunt.riddles?.length ?? 0}
                             </strong>
 
-                            <span className="text-xs font-bold">
+                            <span className="text-[11px] font-bold">
                                 Énigmes
                             </span>
                         </div>
@@ -264,7 +228,7 @@ export default function TreasureHuntDetailView() {
                     </div>
                 </div>
 
-                <div className="card bg-base-100 border-3 border-black rounded-2xl">
+                <div className="card bg-base-100 border-[3px] border-black rounded-[18px]">
                     <div className="card-body p-3.5 flex-row items-center gap-2.5">
 
                         <i className="fa-solid fa-users text-xl text-secondary"></i>
@@ -274,7 +238,7 @@ export default function TreasureHuntDetailView() {
                                 {hunt.treasureHuntAttempts?.length ?? 0}
                             </strong>
 
-                            <span className="text-xs font-bold">
+                            <span className="text-[11px] font-bold">
                                 Participations
                             </span>
                         </div>
@@ -305,21 +269,13 @@ export default function TreasureHuntDetailView() {
                 <ReviewFormModal
                     huntId={huntId}
                     huntTitle={hunt.title}
+                    review={userReview}
                     onClose={() => setIsReviewModalOpen(false)}
                     onCreated={handleReviewCreated}
                 />
             )}
 
-            {isReviewModalOpen && (
-                <ReviewFormModal
-                    huntId={huntId}
-                    huntTitle={hunt.title}
-                    onClose={() => setIsReviewModalOpen(false)}
-                    onCreated={handleReviewCreated}
-                />
-            )}
-
-            {!existingAttempt && isRoomModalOpen && (
+            {isRoomModalOpen && (
                 <JoinHuntModal
                     huntId={huntId}
                     onClose={() => setIsRoomModalOpen(false)}
