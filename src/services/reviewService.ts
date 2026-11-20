@@ -46,3 +46,16 @@ export async function updateReview(
         token
     );
 }
+
+export async function deleteReview(
+    reviewId: number,
+    token: string
+): Promise<void> {
+    return apiFetch<void>(
+        `/reviews/${reviewId}`,
+        {
+            method: "DELETE",
+        },
+        token
+    );
+}

@@ -8,6 +8,8 @@ import type { Review } from "../../types/review";
 import { getHuntReviews } from "../../services/reviewService";
 import ReviewList from "../../components/review/ReviewList";
 import ReviewFormModal from "../../components/review/ReviewFormModal";
+import DeleteReviewModal from "../../components/review/DeleteReviewModal";
+import { deleteReview } from "../../services/reviewService";
 import JoinHuntModal from "../../components/hunt/JoinHuntModal";
 import { createTreasureHuntAttempt } from "../../services/treasureHuntAttemptService";
 import useAuthContext from "../../contexts/useAuthContext";
@@ -25,6 +27,9 @@ export default function TreasureHuntDetailView() {
 
     const [isRoomModalOpen, setIsRoomModalOpen] = useState(false);
     const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [isDeletingReview, setIsDeletingReview] = useState(false);
+    const [deleteError, setDeleteError] = useState<string | null>(null);
 
     const [isCreatingAttempt, setIsCreatingAttempt] = useState(false);
     const [attemptError, setAttemptError] = useState<string | null>(null);
@@ -90,6 +95,38 @@ export default function TreasureHuntDetailView() {
         }
     }
 
+    function closeDeleteModal() {
+        setIsDeleteModalOpen(false);
+        setDeleteError(null);
+    }
+
+    async function handleDeleteReview() {
+        if (!userReview || !token) {
+            return;
+        }
+
+        try {
+            setIsDeletingReview(true);
+            setDeleteError(null);
+
+            await deleteReview(userReview.id, token);
+        } catch (error) {
+            console.error(error);
+            setDeleteError("Impossible de supprimer votre avis. Veuillez réessayer.");
+            setIsDeletingReview(false);
+            return;
+        }
+
+        setIsDeletingReview(false);
+        setIsDeleteModalOpen(false);
+
+        try {
+            const huntData = await getHunt(huntId);
+            setHunt(huntData);
+        } catch (error) {
+            console.error(error);
+        }
+    }
 
     async function handlePlaySolo() {
         if (!token) {
@@ -165,7 +202,7 @@ export default function TreasureHuntDetailView() {
     }
 
     return (
-        <main className="w-full px-[18px] py-[18px] text-black">
+        <main className="min-h-0 w-full flex-1 overflow-y-auto px-[18px] py-[18px] text-black">
 
             {/* Retour */}
             <button
@@ -258,7 +295,12 @@ export default function TreasureHuntDetailView() {
                 {hasReviewed ? "MODIFIER L'AVIS" : "ÉCRIRE UN AVIS"}
             </button>
 
-            <ReviewList hunt={hunt} />
+            <ReviewList
+                hunt={hunt}
+                currentUserId={currentUser?.id}
+                onEditReview={() => setIsReviewModalOpen(true)}
+                onDeleteReview={() => setIsDeleteModalOpen(true)}
+            />
 
             {attemptError && (
                 <p className="text-error text-sm font-bold">
@@ -273,6 +315,15 @@ export default function TreasureHuntDetailView() {
                     review={userReview}
                     onClose={() => setIsReviewModalOpen(false)}
                     onCreated={handleReviewCreated}
+                />
+            )}
+
+            {isDeleteModalOpen && (
+                <DeleteReviewModal
+                    isLoading={isDeletingReview}
+                    error={deleteError}
+                    onConfirm={handleDeleteReview}
+                    onCancel={closeDeleteModal}
                 />
             )}
 

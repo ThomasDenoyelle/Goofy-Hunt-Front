@@ -21,6 +21,9 @@ export async function apiFetch<T>(
         const error = await response.text();
         throw new Error(`Erreur API (${response.status}) : ${error}`);
     }
+    if (response.status === 204) {
+        return undefined as T;
+    }
 
     return response.json();
 }
