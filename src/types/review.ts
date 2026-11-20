@@ -1,15 +1,9 @@
-export interface Review {
-  id: number | string;
-  rating: number;
-  comment: string;
-  createdAt?: string;
-  author?: {
-    id: number | string;
-    username: string;
-  };
-}
+import type { User } from "./user";
 
-export interface CreateReviewPayload {
-  rating: number;
-  comment: string;
+export interface Review {
+    id: number;
+    rating: number;
+    comment: string;
+    createdAt?: string;
+    reviewer: User;
 }
