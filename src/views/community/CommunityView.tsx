@@ -1,7 +1,7 @@
 import {type ReactNode, useEffect, useState} from "react";
 
 import { getUsers } from "../../services/userService";
-import { getTeams } from "../../services/teamService";
+import {getTeams, getTeamsUserMemberOf, getTeamsUserOwnerOf} from "../../services/teamService";
 
 import type { User } from "../../types/user";
 import type { Team } from "../../types/team";
@@ -21,7 +21,7 @@ export default function CommunityView() {
         useState<CommunityTab>("teams");
     const [teamTab, setTeamTab] = useState<TeamTab>("global");
 
-    const { currentUser } = useAuthContext();
+    const { currentUser, token } = useAuthContext();
 
     const [users, setUsers] = useState<User[]>([]);
     const [teams, setTeams] = useState<Team[]>([]);
@@ -44,14 +44,20 @@ export default function CommunityView() {
             try {
                 setLoading(true);
                 setError(null);
-
-                const [usersData, teamsData] = await Promise.all([
-                    getUsers(),
-                    getTeams(),
-                ]);
-
-                setUsers(usersData);
-                setTeams(teamsData);
+                if (activeTab == "users") {
+                    const userData = await getUsers();
+                    setUsers(userData);
+                } else {
+                    if (teamTab == "global") {
+                        const teamData = await getTeams();
+                        setTeams(teamData);
+                    } else {
+                        if (!token) {return;}
+                        const teamMemberOfData = await getTeamsUserMemberOf(token);
+                        const teamOwnerOfData = await getTeamsUserOwnerOf(token);
+                        setTeams([...teamOwnerOfData, ...teamMemberOfData]);
+                    }
+                }
             } catch (error) {
                 console.error(error);
                 setError("Impossible de charger la communauté.");
@@ -61,7 +67,7 @@ export default function CommunityView() {
         }
 
         loadCommunity();
-    }, []);
+    }, [activeTab,teamTab]);
 
     function changeTab(tab: CommunityTab) {
         setActiveTab(tab);
