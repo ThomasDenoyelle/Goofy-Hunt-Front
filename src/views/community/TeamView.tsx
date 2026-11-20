@@ -2,8 +2,13 @@ import {useEffect, useState} from "react";
 import {getTeam} from "../../services/teamService.ts";
 import useAuthContext from "../../contexts/useAuthContext.ts";
 import type {Team} from "../../types/team.ts";
+import {useRoute} from "wouter";
 
-export default function TeamView({teamId} : {teamId: string}) {
+export default function TeamView() {
+    const [, params] =
+        useRoute("/teams/:id");
+
+    const teamId = params?.id;
     const [team, setTeam] = useState<Team | null>(null);
     const [loading, setLoading] = useState(false);
     const {token} = useAuthContext();
@@ -11,7 +16,7 @@ export default function TeamView({teamId} : {teamId: string}) {
     useEffect(() => {
         async function loadTeam() {
             setLoading(true);
-            if (!token) {return;}
+            if (!token || !teamId) {return;}
             const teamData = await getTeam(teamId, token)
             setTeam(teamData)
             setLoading(false);
