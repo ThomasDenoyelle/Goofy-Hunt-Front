@@ -1,13 +1,32 @@
 import type { TreasureHunt } from "../../types/hunt";
+import type { Review } from "../../types/review";
 import ReviewCard from "./ReviewCard";
+
+function sortByNewest(reviews: Review[]): Review[] {
+    return [...reviews].sort((a, b) => {
+        if (a.createdAt && b.createdAt) {
+            return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        }
+
+        return b.id - a.id;
+    });
+}
 
 interface HuntReviewListProps {
     hunt: TreasureHunt;
+    currentUserId?: number;
+    onEditReview?: () => void;
+    onDeleteReview?: () => void;
 }
 
 export default function ReviewList({
     hunt,
+    currentUserId,
+    onEditReview,
+    onDeleteReview,
 }: HuntReviewListProps) {
+    const sortedReviews = sortByNewest(hunt.reviews);
+
     return (
         <section className="w-full">
 
@@ -36,10 +55,16 @@ export default function ReviewList({
                 </div>
             ) : (
                 <div className="w-full">
-                    {hunt.reviews.map((review, index) => (
+                    {sortedReviews.map((review, index) => (
                         <ReviewCard
-                            key={`${review.reviewer.id}-${index}`}
+                            key={review.id ?? `${review.reviewer.id}-${index}`}
                             review={review}
+                            isOwner={
+                                currentUserId !== undefined &&
+                                review.reviewer.id === currentUserId
+                            }
+                            onEdit={onEditReview}
+                            onDelete={onDeleteReview}
                         />
                     ))}
                 </div>
