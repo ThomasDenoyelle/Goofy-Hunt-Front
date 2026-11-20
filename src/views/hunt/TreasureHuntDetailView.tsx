@@ -90,6 +90,7 @@ export default function TreasureHuntDetailView() {
         }
     }
 
+
     async function handlePlaySolo() {
         if (!token) {
             setAttemptError("Vous devez être connecté pour participer.");
