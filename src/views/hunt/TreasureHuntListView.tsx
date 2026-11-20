@@ -3,12 +3,14 @@ import type { TreasureHunt, TreasureHuntAttempt } from "../../types/hunt";
 import TreasureHuntList from "../../components/hunt/TreasureHuntList";
 import TreasureHuntAttemptList from "../../components/hunt/TreasureHuntAttemptList";
 import { getHunts, getHuntAttempts } from "../../services/treasureHuntService";
+import useAuthContext from "../../contexts/useAuthContext";
 
 type HuntTab = "ALL" | "IN_PROGRESS" | "COMPLETED";
 
 export default function TreasureHuntListView() {
     const [activeTab, setActiveTab] = useState<HuntTab>("ALL");
 
+    const { currentUser, token } = useAuthContext();
     const [hunts, setHunts] = useState<TreasureHunt[]>([]);
     const [huntAttempts, setHuntAttempts] = useState<TreasureHuntAttempt[]>([]);
 
@@ -25,7 +27,7 @@ export default function TreasureHuntListView() {
 
                 const [huntsData, attemptsData] = await Promise.all([
                     getHunts(),
-                    getHuntAttempts(),
+                    getHuntAttempts(currentUser.id, undefined, token ?? undefined),
                 ]);
 
                 setHunts(huntsData);
@@ -42,7 +44,7 @@ export default function TreasureHuntListView() {
         }
 
         loadData();
-    }, []);
+    }, [currentUser.id, token]);
 
     const filteredHunts = useMemo(() => {
         const query = search.toLowerCase().trim();
@@ -70,7 +72,7 @@ export default function TreasureHuntListView() {
             : filteredAttempts.length === 0;
 
     return (
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-base-200 px-4 pt-2">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-4 pt-2">
 
             {/* TABS */}
             <div className="mb-2 flex w-full rounded-xl bg-grey-custom p-1.5">
@@ -130,8 +132,8 @@ export default function TreasureHuntListView() {
                         activeTab === "ALL"
                             ? "Rechercher une hunt..."
                             : activeTab === "IN_PROGRESS"
-                            ? "Rechercher une chasse en cours..."
-                            : "Rechercher une chasse terminée..."
+                            ? "Rechercher une hunt en cours..."
+                            : "Rechercher une hunt terminée..."
                     }
                     className="grow bg-transparent text-sm outline-none"
                 />
