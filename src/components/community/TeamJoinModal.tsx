@@ -17,7 +17,7 @@ export function TeamJoinModal({dialogId} : {dialogId: string}) {
     return (
         <dialog id={dialogId} className="modal">
             <div className="modal-box flex flex-col gap-4 items-stretch">
-                <h3 className="text-lg font-bold text-center">Créez votre Team !</h3>
+                <h3 className="text-lg font-bold text-center">Rejoindre une Team !</h3>
                 <input
                     type="text"
                     value={code}
