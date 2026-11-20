@@ -66,6 +66,21 @@ export async function addTeam(teamName: string, token: string): Promise<Team> {
     )
 }
 
+export async function joinTeam(code : string, token : string): Promise<Team> {
+    return await apiFetch<Team>(
+        "/player_groups/join",
+        {
+            method: "POST",
+            headers: {
+                "Authorization": `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+                groupCode: code,
+            })
+        }
+    )
+}
+
 export async function addCurrentUserToTeam(groupCode: string, token: string): Promise<void> {
     return await apiFetch<void>(
         "/player-groups/join",
