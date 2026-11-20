@@ -130,11 +130,14 @@ export default function CommunityView() {
                     <div className="flex flex-1 flex-row justify-center items-center">
                         {teamTab === "global" ?
                             (<button className="btn" onClick={()=> {
-                                const dialog = document.getElementById("team_create_modal") as HTMLDialogElement;
+                                const dialog = document.getElementById("team_join_modal") as HTMLDialogElement;
                                 dialog.showModal();
                             }}>Rejoindre</button>)
                             :
-                            (<button className="btn">Créer</button>)
+                            (<button className="btn" onClick={()=> {
+                                const dialog = document.getElementById("team_create_modal") as HTMLDialogElement;
+                                dialog.showModal();
+                            }}>Créer</button>)
                         }
                         <TeamCreateModal dialogId={"team_create_modal"} />
                     </div>
