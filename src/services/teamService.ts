@@ -14,6 +14,32 @@ export async function getTeams(): Promise<Team[]> {
     return data.member ?? data["hydra:member"] ?? []
 }
 
+export async function getTeamsUserMemberOf(token: string): Promise<Team[]> {
+    const data = await apiFetch<ApiPlatformCollection<Team>>(
+        "/player_groups/member_of",
+        {
+            headers: {
+                "Authorization": `Bearer ${token}`,
+            },
+        }
+    )
+
+    return data.member ?? data["hydra:member"] ?? []
+}
+
+export async function getTeamsUserOwnerOf(token: string): Promise<Team[]> {
+    const data = await apiFetch<ApiPlatformCollection<Team>>(
+        "/player_groups/owner_of",
+        {
+            headers: {
+                "Authorization": `Bearer ${token}`,
+            },
+        }
+    )
+
+    return data.member ?? data["hydra:member"] ?? []
+}
+
 export async function addTeam(teamName: string, token: string): Promise<void> {
     await apiFetch<void>(
         "/player_groups",
