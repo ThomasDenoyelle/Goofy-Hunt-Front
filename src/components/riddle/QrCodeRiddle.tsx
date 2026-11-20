@@ -143,6 +143,21 @@ export default function QrCodeRiddle({
                 </h2>
             </div>
 
+            <div className="mb-6 rounded-xl bg-base-200 p-4">
+                <span className="mb-2 block text-xs font-extrabold uppercase tracking-wider text-base-content/60">
+                    <i className="fa-solid fa-location-dot mr-2 text-primary"></i>
+                    Lieu :
+                </span>
+
+                <p className="mb-3 font-bold text-base-content">
+                    {riddle.address}, {riddle.city}, {riddle.postalCode}
+                </p>
+
+                <p className="text-sm leading-relaxed text-base-content/80">
+                    {riddle.placeDescription}
+                </p>
+            </div>
+
             {/* Zone du scanner */}
             <div className="mb-5 overflow-hidden rounded-xl border-2 border-base-300 bg-base-200 p-3">
                 {isScanning ? (
