@@ -13,17 +13,18 @@ export function TeamCreateModal({dialogId} : {dialogId: string}) {
 
     return (
         <dialog id={dialogId} className="modal">
-            <div className="modal-box">
-                <h3 className="text-lg font-bold">Créez votre Team !</h3>
-                <form method="dialog">
-                    <input
-                        type="text"
-                        value={groupName}
-                        onChange={(e) => setGroupName(e.target.value)}
-                        placeholder="Goofy Team ..."
-                    />
-                    <button type="submit" onClick={handleCreate}>Confirmer</button>
-                    <button className="btn">Close</button>
+            <div className="modal-box flex flex-col gap-4 items-stretch">
+                <h3 className="text-lg font-bold text-center">Créez votre Team !</h3>
+                <input
+                    type="text"
+                    value={groupName}
+                    className="input input-bordered flex w-full items-center gap-3 rounded-lg bg-base-200 shrink-0"
+                    onChange={(e) => setGroupName(e.target.value)}
+                    placeholder="Goofy Team ..."
+                />
+                <form method="dialog" className="flex justify-center gap-4">
+                    <button className="btn">Annuler</button>
+                    <button type="submit" className="btn" onClick={handleCreate}>Confirmer</button>
                 </form>
             </div>
         </dialog>
