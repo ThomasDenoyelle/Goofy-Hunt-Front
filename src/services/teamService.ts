@@ -51,8 +51,8 @@ export async function getTeam(id: string, token: string): Promise<Team> {
     );
 }
 
-export async function addTeam(teamName: string, token: string): Promise<void> {
-    await apiFetch<void>(
+export async function addTeam(teamName: string, token: string): Promise<Team> {
+    return await apiFetch<Team>(
         "/player_groups",
         {
             method: "POST",
