@@ -65,12 +65,12 @@ export default function ReviewCard({
                                 )}
                             </div>
 
-                            {review.createdAt && (
+                            {review.reviewDate && (
                                 <time
-                                    dateTime={review.createdAt}
+                                    dateTime={review.reviewDate}
                                     className="text-xs text-base-content/60"
                                 >
-                                    · {formatReviewDate(review.createdAt)}
+                                    · {formatReviewDate(review.reviewDate)}
                                 </time>
                             )}
                         </div>
@@ -78,6 +78,7 @@ export default function ReviewCard({
 
                 </div>
 
+                {/* MENU (uniquement pour l'auteur de l'avis) */}
                 {isOwner && (
                     <div className="dropdown dropdown-end">
                         <button
