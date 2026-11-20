@@ -1,14 +1,18 @@
 import {useState} from "react";
 import {addTeam} from "../../services/teamService.ts";
 import useAuthContext from "../../contexts/useAuthContext.ts";
+import {useLocation} from "wouter";
 
 export function TeamCreateModal({dialogId} : {dialogId: string}) {
     const [groupName, setGroupName] = useState("")
+    const [, setLocation] = useLocation();
     const {token} = useAuthContext();
 
-    const handleCreate = async () => {
+    const handleCreate = async (e : Event) => {
+        e.preventDefault();
         if (!groupName || !token) return;
-        await addTeam(groupName, token);
+        const teamData = await addTeam(groupName, token);
+        setLocation("/teams/" + teamData.id);
     }
 
     return (
