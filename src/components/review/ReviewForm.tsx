@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import useAuthContext from "../../contexts/useAuthContext";
-import { createReview } from "../../services/reviewService";
+import { createReview, updateReview } from "../../services/reviewService";
 import type { Review } from "../../types/review";
 
 const MAX_COMMENT_LENGTH = 500;
@@ -9,20 +9,24 @@ const RATING_LABELS = ["Décevant", "Moyen", "Sympa", "Très bien", "Génial !"]
 
 interface ReviewFormProps {
     huntId: number;
+    review?: Review;
     onSuccess: (review: Review) => void;
     onCancel: () => void;
 }
 
 export default function ReviewForm({
     huntId,
+    review,
     onSuccess,
     onCancel,
 }: ReviewFormProps) {
     const { token } = useAuthContext();
 
-    const [rating, setRating] = useState(0);
+    const isEditing = review !== undefined;
+
+    const [rating, setRating] = useState(review?.rating ?? 0);
     const [hoveredRating, setHoveredRating] = useState(0);
-    const [comment, setComment] = useState("");
+    const [comment, setComment] = useState(review?.comment ?? "");
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [formError, setFormError] = useState<string | null>(null);
@@ -48,8 +52,11 @@ export default function ReviewForm({
 
         try {
             setIsSubmitting(true);
-            const review = await createReview(huntId, rating, comment.trim(), token);
-            onSuccess(review);
+            const savedReview = review
+                ? await updateReview(review.id, rating, comment.trim(), token)
+                : await createReview(huntId, rating, comment.trim(), token);
+
+            onSuccess(savedReview);
         } catch (error) {
             console.error(error);
             setFormError("Impossible d'envoyer votre avis. Veuillez réessayer.");
@@ -153,7 +160,7 @@ export default function ReviewForm({
                         <span className="loading loading-spinner loading-sm" />
                     ) : (
                         <>
-                            PUBLIER MON AVIS
+                            {isEditing ? "ENREGISTRER LES MODIFICATIONS" : "PUBLIER MON AVIS"}
                             <i className="fa-solid fa-paper-plane" />
                         </>
                     )}

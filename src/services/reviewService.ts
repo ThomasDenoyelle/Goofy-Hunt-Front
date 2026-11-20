@@ -27,3 +27,22 @@ export async function createReview(
         token
     );
 }
+
+export async function updateReview(
+    reviewId: number,
+    rating: number,
+    comment: string,
+    token: string
+): Promise<Review> {
+    return apiFetch<Review>(
+        `/reviews/${reviewId}`,
+        {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/merge-patch+json",
+            },
+            body: JSON.stringify({ rating, comment }),
+        },
+        token
+    );
+}
