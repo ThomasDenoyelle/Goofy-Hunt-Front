@@ -8,7 +8,7 @@ interface HuntCardProps {
 export default function TreasureHuntCard({ hunt }: HuntCardProps) {
     return (
         <Link href={`/hunts/${hunt.id}`}>
-            <div className="card w-full bg-grey-custom card-sm shadow-sm p-4 flex-row gap-3 rounded-xl">
+            <div className="card w-full bg-grey-custom card-sm shadow-sm p-4 flex-row gap-3 rounded-xl border border-base-300 bg-base-100 hover:bg-base-200/60">
                 <div>
                     <i className="fas fa-map-location-dot p-2 bg-primary rounded-xl text-white"></i>
                 </div>
