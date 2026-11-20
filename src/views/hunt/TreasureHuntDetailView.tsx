@@ -9,7 +9,6 @@ import { getHuntReviews, deleteReview } from "../../services/reviewService";
 import ReviewList from "../../components/review/ReviewList";
 import ReviewFormModal from "../../components/review/ReviewFormModal";
 import DeleteReviewModal from "../../components/review/DeleteReviewModal";
-import { deleteReview } from "../../services/reviewService";
 import JoinHuntModal from "../../components/hunt/JoinHuntModal";
 import {
     createTreasureHuntAttempt,
@@ -173,7 +172,9 @@ export default function TreasureHuntDetailView() {
             await deleteReview(userReview.id, token);
         } catch (error) {
             console.error(error);
-            setDeleteError("Impossible de supprimer votre avis. Veuillez réessayer.");
+            setDeleteError(
+                "Impossible de supprimer votre avis. Veuillez réessayer."
+            );
             setIsDeletingReview(false);
             return;
         }
@@ -247,7 +248,6 @@ export default function TreasureHuntDetailView() {
 
     return (
         <main className="min-h-0 w-full flex-1 overflow-y-auto px-[18px] py-[18px] text-black">
-
             {/* Retour */}
             <button
                 type="button"
