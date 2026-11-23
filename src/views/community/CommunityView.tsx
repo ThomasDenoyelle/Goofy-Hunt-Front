@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 
-import UserCard from "../../components/community/UserCard";
-import TeamCard from "../../components/community/TeamCard";
-
 import { getUsers } from "../../services/userService";
 import { getTeams } from "../../services/teamService";
 
 import type { User } from "../../types/user";
 import type { Team } from "../../types/team";
+import UserList from "../../components/community/UserList";
+import TeamList from "../../components/community/TeamList";
 
 type CommunityTab = "users" | "teams";
 
@@ -159,12 +158,7 @@ export default function CommunityView() {
                 ) : activeTab === "users" ? (
 
                     filteredUsers.length > 0 ? (
-                        filteredUsers.map((user) => (
-                            <UserCard
-                                key={user.id}
-                                user={user}
-                            />
-                        ))
+                        <UserList users={filteredUsers} />
                     ) : (
                         <p className="py-8 text-center text-sm text-base-content/60">
                             Aucun utilisateur trouvé.
@@ -174,12 +168,7 @@ export default function CommunityView() {
                 ) : (
 
                     filteredTeams.length > 0 ? (
-                        filteredTeams.map((team) => (
-                            <TeamCard
-                                key={team.id}
-                                team={team}
-                            />
-                        ))
+                        <TeamList teams={filteredTeams} />
                     ) : (
                         <p className="py-8 text-center text-sm text-base-content/60">
                             Aucune team trouvée.
