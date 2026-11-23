@@ -30,6 +30,7 @@ export default function TreasureHuntDetailView() {
     const [existingAttempt, setExistingAttempt] = useState<TreasureHuntAttempt | null>(null);
 
     const [isResuming, setIsResuming] = useState(false);
+    const [hasCompletedAttempt, setHasCompletedAttempt] = useState(false);
 
     const { token, currentUser } = useAuthContext();
     const currentUserId = currentUser?.id ?? null;
@@ -56,6 +57,10 @@ export default function TreasureHuntDetailView() {
                         token
                     );
 
+                    setHasCompletedAttempt(
+                        attempts.some((attempt) => attempt.status === "COMPLETED")
+                    );
+
                     const resumableAttempts = attempts
                         .filter(
                             (attempt) =>
@@ -71,6 +76,7 @@ export default function TreasureHuntDetailView() {
                     setExistingAttempt(resumableAttempts[0] ?? null);
                 } else {
                     setExistingAttempt(null);
+                    setHasCompletedAttempt(false);
                 }
             } catch (error) {
                 console.error(error);
@@ -83,7 +89,6 @@ export default function TreasureHuntDetailView() {
         async function loadReviews() {
             try {
                 const reviewsData = await getHuntReviews(huntId);
-                console.log("Reviews : ", reviewsData)
                 setReviews(reviewsData);
             } catch (error) {
                 console.error(error);
@@ -96,6 +101,8 @@ export default function TreasureHuntDetailView() {
     }, [currentUserId, huntId, token]);
 
     async function handleParticipate() {
+        if (hasCompletedAttempt) return;
+
         if (!existingAttempt) {
             setIsRoomModalOpen(true);
             return;
@@ -212,17 +219,20 @@ export default function TreasureHuntDetailView() {
                     bg-secondary text-primary-content text-xl shadow-[0_4px_0_#000] 
                     transition-all duration-100 active:translate-y-[3px] active:shadow-[0_1px_0_#000]"
                 onClick={handleParticipate}
+                disabled={hasCompletedAttempt || isResuming}
             >
                 {isResuming ? (
                     <>
                         <span className="loading loading-spinner loading-sm"></span>
                         Récupération de votre partie...
                     </>
+                ) : hasCompletedAttempt ? (
+                    "CHASSE TERMINÉE"
                 ) : existingAttempt ? (
                     "REPRENDRE"
                 ) : (
                     "DÉMARRER"
-                )}
+    )}
             </button>
 
             {/* Informations */}
@@ -274,7 +284,7 @@ export default function TreasureHuntDetailView() {
                 </p>
             )}
 
-            {!existingAttempt && isRoomModalOpen && (
+            {!existingAttempt && !hasCompletedAttempt && isRoomModalOpen && (
                 <JoinHuntModal
                     huntId={huntId}
                     onClose={() => setIsRoomModalOpen(false)}

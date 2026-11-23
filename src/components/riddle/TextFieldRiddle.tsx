@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { TextFieldRiddle } from "../../types/riddle";
+import PlacePhoto from "./PlacePhoto";
 
 interface TextRiddleProps {
     riddle: TextFieldRiddle;
@@ -51,6 +52,7 @@ export default function TextFieldRiddle({
                 <p className="text-sm leading-relaxed text-base-content/80">
                     {riddle.placeDescription}
                 </p>
+                <PlacePhoto photoName={riddle.placePhotoName} />
             </div>
 
             <div className="mb-5">
