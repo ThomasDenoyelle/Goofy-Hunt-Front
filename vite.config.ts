@@ -47,7 +47,7 @@ export default defineConfig({
             purpose: "maskable",
           },
           {
-            src: "/img/icons/apple-touch-icon180x180.png",
+            src: "/img/icons/apple-touch-icon-180x180.png",
             sizes: "180x180",
             type: "image/png",
           },
