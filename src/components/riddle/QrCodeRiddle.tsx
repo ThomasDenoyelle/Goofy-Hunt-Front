@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { QrCodeRiddle } from "../../types/riddle";
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
+import PlacePhoto from "./PlacePhoto";
 
 interface QrCodeProps {
     riddle: QrCodeRiddle,
@@ -156,6 +157,7 @@ export default function QrCodeRiddle({
                 <p className="text-sm leading-relaxed text-base-content/80">
                     {riddle.placeDescription}
                 </p>
+                <PlacePhoto photoName={riddle.placePhotoName} />
             </div>
 
             {/* Zone du scanner */}
