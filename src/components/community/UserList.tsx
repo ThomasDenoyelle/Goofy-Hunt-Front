@@ -7,7 +7,7 @@ interface UserListProps {
 
 export default function UserList({ users }: UserListProps) {
     return (
-        <div className="flex w-full flex-col gap-4">
+        <div className="flex w-full flex-col gap-2">
             {users.map((user) => (
                 <UserCard
                     key={user.id}
