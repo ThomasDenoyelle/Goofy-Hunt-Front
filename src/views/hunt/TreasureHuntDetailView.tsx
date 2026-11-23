@@ -10,6 +10,7 @@ import ReviewList from "../../components/review/ReviewList";
 import JoinHuntModal from "../../components/hunt/JoinHuntModal";
 import { createTreasureHuntAttempt, resumeTreasureHuntAttempt } from "../../services/treasureHuntAttemptService";
 import useAuthContext from "../../contexts/useAuthContext";
+import Loading from "../../components/Loading";
 
 export default function TreasureHuntDetailView() {
     const [, setLocation] = useLocation();
@@ -158,13 +159,7 @@ export default function TreasureHuntDetailView() {
 
     if (loading) {
         return (
-            <main className="min-h-screen flex flex-col flex-1 items-center justify-center gap-3">
-                <span className="loading loading-spinner loading-lg text-secondary"></span>
-
-                <p className="font-bold">
-                    Chargement...
-                </p>
-            </main>
+            <Loading text="Chargement..." />
         );
     }
 

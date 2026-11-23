@@ -7,6 +7,7 @@ import type { User } from "../../types/user";
 import type { Team } from "../../types/team";
 import UserList from "../../components/community/UserList";
 import TeamList from "../../components/community/TeamList";
+import Loading from "../../components/Loading";
 
 type CommunityTab = "users" | "teams";
 
@@ -141,15 +142,7 @@ export default function CommunityView() {
             <section className="flex flex-col gap-3 flex-1 min-h-0 overflow-y-auto">
 
                 {loading ? (
-                    <div className="flex min-h-[60vh] items-center justify-center">
-                        <div className="flex flex-col items-center gap-4">
-                            <span className="loading loading-spinner loading-lg text-primary"></span>
-
-                            <p className="text-base-content/70">
-                                Chargement des user et teams...
-                            </p>
-                        </div>
-                    </div>
+                    <Loading text="Chargement de users et teams..." />
                 ) : error ? (
                     <div className="alert alert-error">
                         <i className="fa-solid fa-circle-exclamation"></i>

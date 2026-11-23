@@ -3,6 +3,7 @@ import { useLocation, useRoute } from "wouter";
 import type { User } from "../../types/user";
 import { getPublicAvatarUrl, getUser } from "../../services/userService";
 import useAuthContext from "../../contexts/useAuthContext";
+import Loading from "../../components/Loading";
 
 export default function UserProfilView() {
     const [, setLocation] = useLocation();
@@ -53,13 +54,7 @@ export default function UserProfilView() {
 
     if (loading) {
         return (
-            <main className="min-h-screen flex flex-col items-center justify-center gap-3">
-                <span className="loading loading-spinner loading-lg text-secondary"></span>
-
-                <p className="font-bold">
-                    Chargement...
-                </p>
-            </main>
+            <Loading text="Chargement..." />
         );
     }
 
@@ -89,62 +84,65 @@ export default function UserProfilView() {
 
     return (
         <div className="grow flex flex-col">
-            <div className="w-full bg-base-200 border-b border-base-300 py-8 px-4 sm:px-8 mb-8 shadow-sm">
+            <div className="w-full bg-base-200 border-b border-base-300 py-8 px-4 sm:px-8 shadow-sm">
                 <h1 className="text-3xl font-extrabold tracking-tight text-base-content text-center uppercase">
                     Profil de {user.firstname} {user.lastname}
                 </h1>
             </div>
 
-            <div className="hero">
-                <div className="hero-content flex-col lg:flex-row-reverse gap-6 sm:gap-12 w-full max-w-5xl px-4 lg:py-16 py-4">
-                    
-                    <div className="flex justify-center items-center">
-                        <div className="relative">
-                            <div className="avatar">
-                                <div className="w-56 sm:w-72 aspect-square rounded-full shadow-lg overflow-hidden ring-2 ring-primary ring-offset-2 ring-offset-base-100">
-                                    <img
-                                        className="w-full h-full object-cover"
-                                        alt={`Avatar de ${user.firstname}`}
-                                        src={avatarUrl}
-                                    />
+            <div className="overflow-y-auto">
+                <div className="hero mt-3.5">
+                    <div className="hero-content flex-col lg:flex-row-reverse gap-6 sm:gap-12 w-full max-w-5xl px-4 lg:py-16 py-4">
+                        
+                        <div className="flex justify-center items-center">
+                            <div className="relative">
+                                <div className="avatar">
+                                    <div className="w-56 sm:w-72 aspect-square rounded-full shadow-lg overflow-hidden ring-2 ring-primary ring-offset-2 ring-offset-base-100">
+                                        <img
+                                            className="w-full h-full object-cover"
+                                            alt={`Avatar de ${user.firstname}`}
+                                            src={avatarUrl}
+                                        />
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
 
-                    <div className="w-full max-w-xl bg-base-100 border-2 border-base-300 rounded-2xl p-6 sm:p-8 shadow-sm space-y-4 gap-2 flex flex-col">
-                        <div>
-                            <label className="block text-lg font-bold text-secondary mb-1">Prénom</label>
-                            <input
-                                type="text"
-                                value={user.firstname}
-                                disabled
-                                className="w-full bg-base-200 border-2 border-secondary/60 rounded-xl px-4 py-2.5 text-base-content placeholder-base-content/50 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition"
-                            />
-                        </div>
+                        <div className="w-full max-w-xl bg-base-100 border-2 border-base-300 rounded-2xl p-6 sm:p-8 shadow-sm space-y-4 gap-2 flex flex-col">
+                            <div>
+                                <label className="block text-lg font-bold text-secondary mb-1">Prénom</label>
+                                <input
+                                    type="text"
+                                    value={user.firstname}
+                                    disabled
+                                    className="w-full bg-base-200 border-2 border-secondary/60 rounded-xl px-4 py-2.5 text-base-content placeholder-base-content/50 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition"
+                                />
+                            </div>
 
-                        <div>
-                            <label className="block text-lg font-bold text-secondary mb-1">Nom</label>
-                            <input
-                                type="text"
-                                value={user.lastname}
-                                disabled
-                                className="w-full bg-base-200 border-2 border-secondary/60 rounded-xl px-4 py-2.5 text-base-content placeholder-base-content/50 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition"
-                            />
-                        </div>
+                            <div>
+                                <label className="block text-lg font-bold text-secondary mb-1">Nom</label>
+                                <input
+                                    type="text"
+                                    value={user.lastname}
+                                    disabled
+                                    className="w-full bg-base-200 border-2 border-secondary/60 rounded-xl px-4 py-2.5 text-base-content placeholder-base-content/50 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition"
+                                />
+                            </div>
 
-                        <div>
-                            <label className="block text-lg font-bold text-secondary mb-1">Email</label>
-                            <input
-                                type="email"
-                                value={user.email}
-                                disabled
-                                className="w-full bg-base-200 border-2 border-secondary/60 rounded-xl px-4 py-2.5 text-base-content placeholder-base-content/50 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition"
-                            />
+                            <div>
+                                <label className="block text-lg font-bold text-secondary mb-1">Email</label>
+                                <input
+                                    type="email"
+                                    value={user.email}
+                                    disabled
+                                    className="w-full bg-base-200 border-2 border-secondary/60 rounded-xl px-4 py-2.5 text-base-content placeholder-base-content/50 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition"
+                                />
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
+
     )
 }
