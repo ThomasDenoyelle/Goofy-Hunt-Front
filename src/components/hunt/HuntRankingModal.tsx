@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Link } from "wouter";
 
 import type { TreasureHuntAttempt } from "../../types/hunt";
+import { getPublicAvatarUrl } from "../../services/userService";
 
 interface HuntRankingModalProps {
     huntTitle: string;
@@ -150,7 +151,7 @@ export default function HuntRankingModal({
                                         >
                                             <div className="w-8 rounded-full">
                                                 <img
-                                                    src="/img/platypus-profile.png"
+                                                    src={getPublicAvatarUrl(attempt.player.avatarName)}
                                                     alt={`Photo de profil de ${playerName}`}
                                                 />
                                             </div>
@@ -158,7 +159,7 @@ export default function HuntRankingModal({
                                     ) : (
                                         <div className="avatar shrink-0">
                                             <div className="w-8 rounded-full">
-                                                <img src="/img/platypus-profile.png" alt="" />
+                                                <img src={getPublicAvatarUrl()} alt="" />
                                             </div>
                                         </div>
                                     )}
