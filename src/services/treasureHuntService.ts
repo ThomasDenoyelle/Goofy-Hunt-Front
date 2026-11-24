@@ -123,6 +123,30 @@ export async function getHuntAttempts(
     );
 }
 
+export async function getHuntRanking(
+    huntId: number,
+    token?: string
+): Promise<TreasureHuntAttempt[]> {
+    const params = new URLSearchParams({
+        "treasureHunt.id": String(huntId),
+        status: "COMPLETED",
+    });
+
+    const attempts = await fetchAllPages<TreasureHuntAttempt>(
+        `/treasure_hunt_attempts?${params.toString()}`,
+        token
+    );
+
+    return attempts
+        .filter(
+            (attempt) =>
+                attempt.status === "COMPLETED" &&
+                attempt.totalTime !== null &&
+                attempt.totalTime !== undefined
+        )
+        .sort((a, b) => (a.totalTime ?? 0) - (b.totalTime ?? 0));
+}
+
 export async function getHuntsPage(
     page: number,
     search?: string
