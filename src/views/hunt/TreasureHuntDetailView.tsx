@@ -85,6 +85,12 @@ export default function TreasureHuntDetailView() {
                         );
 
                     setExistingAttempt(resumableAttempts[0] ?? null);
+
+                    setHasCompletedHunt(
+                        attempts.some(
+                            (attempt) => attempt.status === "COMPLETED"
+                        )
+                    );
                 } else {
                     setExistingAttempt(null);
                     setHasCompletedAttempt(false);
@@ -324,23 +330,21 @@ export default function TreasureHuntDetailView() {
                 </div>
             </section>
 
-            <button
-                type="button"
-                className="btn mb-4 min-h-12 w-full rounded-[28px] border-[3px] border-black bg-cream-custom text-[13px] font-black text-orange-custom hover:bg-cream-custom"
-                onClick={() => setIsReviewModalOpen(true)}
-            >
-                <i className="fa-solid fa-pen-nib" />
-                {hasReviewed ? "MODIFIER L'AVIS" : "ÉCRIRE UN AVIS"}
-            </button>
-
-            <button
-                type="button"
-                className="btn mb-4 min-h-12 w-full rounded-[28px] border-[3px] border-black bg-cream-custom text-[13px] font-black text-orange-custom hover:bg-cream-custom"
-                onClick={() => setIsReviewModalOpen(true)}
-            >
-                <i className="fa-solid fa-pen-nib" />
-                {hasReviewed ? "MODIFIER L'AVIS" : "ÉCRIRE UN AVIS"}
-            </button>
+            {hasCompletedHunt || hasReviewed ? (
+                <button
+                    type="button"
+                    className="btn mb-4 min-h-12 w-full rounded-[28px] border-[3px] border-black bg-cream-custom text-[13px] font-black text-orange-custom hover:bg-cream-custom"
+                    onClick={() => setIsReviewModalOpen(true)}
+                >
+                    <i className="fa-solid fa-pen-nib" />
+                    {hasReviewed ? "MODIFIER L'AVIS" : "ÉCRIRE UN AVIS"}
+                </button>
+            ) : (
+                <p className="mb-4 flex items-center justify-center gap-2 text-center text-sm font-bold text-black/60">
+                    <i className="fa-solid fa-lock" />
+                    Terminez la chasse pour pouvoir laisser un avis.
+                </p>
+            )}
 
             <ReviewList
                 hunt={hunt}
