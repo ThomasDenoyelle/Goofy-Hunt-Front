@@ -255,30 +255,6 @@ export default function GameplayView() {
         );
     }
 
-    // Toutes les énigmes ont été résolues.
-    if (!currentRiddle) {
-        return (
-            <main className="flex flex-1 flex-col items-center justify-center gap-4 p-4">
-                <h1 className="text-3xl font-black">
-                    Félicitations !
-                </h1>
-
-                <p>Tu as terminé toutes les énigmes.</p>
-
-                <p className="font-mono text-xl font-bold">
-                    Temps total : {formatTime(elapsedSeconds)}
-                </p>
-
-                <button
-                    className="btn btn-primary"
-                    onClick={() => setLocation(`/hunts/${huntId}`)}
-                >
-                    Retour à la chasse
-                </button>
-            </main>
-        );
-    }
-
     return (
         <main className="flex flex-1 flex-col p-4 overflow-y-auto">
             <h1 className="text-2xl font-black">
