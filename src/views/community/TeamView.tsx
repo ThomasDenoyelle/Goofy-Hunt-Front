@@ -6,6 +6,8 @@ import {useLocation, useRoute} from "wouter";
 import Loading from "../../components/Loading.tsx";
 import UserCard from "../../components/community/UserCard.tsx";
 import UserList from "../../components/community/UserList.tsx";
+import {TeamDeleteModal} from "../../components/community/TeamDeleteModal.tsx";
+import {TeamLeaveModal} from "../../components/community/TeamLeaveModal.tsx";
 
 export default function TeamView() {
     const [, params] =
@@ -44,6 +46,36 @@ export default function TeamView() {
         loadTeam();
     }, [teamId, token]);
 
+    const crudButtons = () => {
+        if (!team) {return;}
+        if (team.owner.id == currentUser.id) {
+            return (
+                <div className="flex flex-row justify-around items-center">
+                    <div className="card card-side w-fit items-center rounded-[14px] border border-base-300 bg-base-200 p-[13px] shadow-none">
+                        Code : {code}
+                    </div>
+                    <button className="btn btn-error" onClick={()=> {
+                        const dialog = document.getElementById("team_delete_modal") as HTMLDialogElement;
+                        dialog.showModal();
+                    }}>Supprimer</button>
+                    <TeamDeleteModal dialogId="team_delete_modal" groupId={team.id.toString()}/>
+                </div>
+            )
+        } else if (team?.players.includes(currentUser.id)) {
+            return (
+                <div className="flex flex-row justify-evenly items-center">
+                    <button className="btn btn-error" onClick={()=> {
+                        const dialog = document.getElementById("team_leave_modal") as HTMLDialogElement;
+                        dialog.showModal();
+                    }}>Supprimer</button>
+                    <TeamLeaveModal dialogId="team_leave_modal" groupId={team.id.toString()}/>
+                </div>
+            )
+        } else {
+            return;
+        }
+    }
+
     if (loading) {
         return (
             <Loading text="Chargement de la team..." />
@@ -75,7 +107,7 @@ export default function TeamView() {
             </div>
 
             <div className="mx-auto flex w-full flex-col gap-8 px-4 pb-8">
-                {team.owner.id == currentUser.id && <h1>{code}</h1>}
+                {crudButtons()}
                 <section className="flex flex-col gap-3">
                     <h2 className="text-lg font-extrabold">
                         Propriétaire
@@ -86,11 +118,11 @@ export default function TeamView() {
 
                 <section className="flex flex-col gap-3">
                     <h2 className="text-lg font-extrabold">
-                        Membres ({team.players?.length})
+                        Membres ({team.players?.length-1})
                     </h2>
 
                     {team.players?.length > 0 ? (
-                        <UserList users={team.players} />
+                        <UserList users={team.players.filter((user) => user.id !== team.owner.id)} />
                     ) : (
                         <p className="text-sm text-base-content/60">
                             Aucun membre dans cette équipe.
