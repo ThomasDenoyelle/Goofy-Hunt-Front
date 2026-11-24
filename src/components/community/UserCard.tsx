@@ -7,7 +7,7 @@ interface UserCardProps {
 
 export default function UserCard({ user }: UserCardProps) {
     return (
-        <Link href={`/users/${user.id}`} className="card card-side w-full items-center rounded-[14px] border border-base-300 bg-base-100 p-[13px] shadow-none hover:bg-base-200/60">
+        <Link href={`/users/${user.id}`} className="card card-side w-full items-center rounded-3xl border border-base-300 bg-base-100 p-3 shadow-none hover:bg-base-200/60">
             
             <div className="avatar shrink-0">
                 <div className="w-[43px] rounded-full">
