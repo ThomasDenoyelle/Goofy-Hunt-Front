@@ -2,6 +2,7 @@ import type { Team } from "../types/team";
 import { apiFetch } from "./api";
 import { fetchPage } from "./pagination";
 import type { ApiPlatformCollection, PaginatedResult } from "./pagination";
+import type { SortDirection } from "../types/hunt";
 
 export async function getTeams(): Promise<Team[]> {
     const data = await apiFetch<ApiPlatformCollection<Team>>(
@@ -13,9 +14,10 @@ export async function getTeams(): Promise<Team[]> {
 
 export async function getTeamsPage(
     page: number,
-    search?: string
+    search?: string,
+    order: SortDirection = "asc"
 ): Promise<PaginatedResult<Team>> {
-    const params = new URLSearchParams({ page: String(page) });
+    const params = new URLSearchParams({ page: String(page), order });
 
     if (search) {
         params.set("groupName", search);

@@ -10,6 +10,8 @@ import { paginateLocally } from "../../services/pagination";
 
 import type { User } from "../../types/user";
 import type { Team } from "../../types/team";
+import type { SortDirection } from "../../types/hunt";
+import NameSortControl from "../../components/common/NameSortControl";
 import SearchField from "../../components/SearchField.tsx";
 import Loading from "../../components/Loading";
 import Pagination from "../../components/common/Pagination";
@@ -41,6 +43,8 @@ export default function CommunityView() {
     const [search, setSearch] = useState("");
     const [debouncedSearch, setDebouncedSearch] = useState("");
 
+    const [order, setOrder] = useState<SortDirection>("asc");
+
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const listRef = useRef<HTMLElement>(null);
@@ -63,7 +67,7 @@ export default function CommunityView() {
                 setError(null);
 
                 if (activeTab === "users") {
-                    const result = await getUsersPage(page, debouncedSearch);
+                    const result = await getUsersPage(page, debouncedSearch, order);
 
                     if (cancelled) return;
 
@@ -71,7 +75,7 @@ export default function CommunityView() {
                     setTeams([]);
                     setTotalPages(result.totalPages);
                 } else if (teamTab === "global") {
-                    const result = await getTeamsPage(page, debouncedSearch);
+                    const result = await getTeamsPage(page, debouncedSearch, order);
 
                     if (cancelled) return;
 
@@ -93,9 +97,14 @@ export default function CommunityView() {
                     if (cancelled) return;
 
                     const query = debouncedSearch.toLowerCase();
-                    const myTeams = [...ownerOf, ...memberOf].filter((team) =>
-                        team.groupName.toLowerCase().includes(query)
-                    );
+                    const myTeams = [...ownerOf, ...memberOf]
+                        .filter((team) =>
+                            team.groupName.toLowerCase().includes(query)
+                        )
+                        .sort((a, b) => {
+                            const comparison = a.groupName.localeCompare(b.groupName, "fr", { sensitivity: "base" });
+                            return order === "asc" ? comparison : -comparison;
+                        });
 
                     const result = paginateLocally(myTeams, page, LOCAL_ITEMS_PER_PAGE);
 
@@ -120,7 +129,7 @@ export default function CommunityView() {
         return () => {
             cancelled = true;
         };
-    }, [activeTab, teamTab, page, debouncedSearch, token]);
+    }, [activeTab, teamTab, page, debouncedSearch, order, token]);
 
     const isEmpty =
         activeTab === "users" ? users.length === 0 : teams.length === 0;
@@ -133,6 +142,12 @@ export default function CommunityView() {
     function changeTeamTab(tab: TeamTab) {
         setTeamTab(tab);
         setPage(1);
+    }
+
+    function changeOrder(newOrder: SortDirection) {
+        setOrder(newOrder);
+        setPage(1);
+        listRef.current?.scrollTo({ top: 0 });
     }
 
     function goToPage(newPage: number) {
@@ -210,6 +225,9 @@ export default function CommunityView() {
 
             {/* Recherche */}
             <SearchField searchQuery={search} setSearchQuery={setSearch} />
+
+            {/* Tri */}
+            <NameSortControl direction={order} onChange={changeOrder} />
 
             {/* Liste */}
             <section
