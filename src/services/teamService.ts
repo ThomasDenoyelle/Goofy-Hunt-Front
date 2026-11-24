@@ -83,7 +83,7 @@ export async function joinTeam(code : string, token : string): Promise<Team> {
 
 export async function addCurrentUserToTeam(groupCode: string, token: string): Promise<void> {
     return await apiFetch<void>(
-        "/player-groups/join",
+        "/player_groups/join",
         {
             method: "POST",
             headers: {
@@ -98,7 +98,7 @@ export async function addCurrentUserToTeam(groupCode: string, token: string): Pr
 
 export async function leaveTeam(groupId: string, token: string): Promise<void> {
     return await apiFetch<void>(
-        `/player-groups/${groupId}/leave`,
+        `/player_groups/${groupId}/leave`,
         {
             method: "POST",
             headers: {
