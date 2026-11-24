@@ -9,9 +9,9 @@ export function TeamLeaveModal({groupId, dialogId} : {groupId: string,dialogId: 
     const handleDelete = async (e : Event) => {
         e.preventDefault();
         if (!token) return;
+        setLocation("/");
         await leaveTeam(groupId, token);
-        console.log(`${groupId} deleted successfully.`);
-        setLocation("/");}
+    }
 
     return (
         <dialog id={dialogId} className="modal">
