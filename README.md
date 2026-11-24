@@ -1,52 +1,91 @@
-# SAE 5.01 Front : Treasure Hunt
+# SAE 5.01 - Treasure Hunt (Frontend PWA)
+
+A modern React 19 & TypeScript Progressive Web App (PWA) built with Vite, serving as the playable client application for the Treasure Hunt platform.
 
 ## Authors
 
-| Name               | login     |
-|--------------------|-----------|
-| Betry Eliott       | betr0003  |
-| Denoyelle Thomas   | deno0021  |
-| Lor Anthony        | lor0041   |
-| Lyfoung Constantin | lyfo0002  |
-| Gerardin Raphaël   | gera0109  |
+| Name | Login |
+| :--- | :--- |
+| Betry Eliott | `betr0003` |
+| Denoyelle Thomas | `deno0021` |
+| Lor Anthony | `lor0041` |
+| Lyfoung Constantin | `lyfo0002` |
+| Gerardin Raphaël | `gera0109` |
 
-## Installation / Configuration
+## Tech Stack & Prerequisites
 
-1. Clone the project :
+This app requires the REST API from sae5-01-back.
 
-```
-git clone https://iut-info.univ-reims.fr/gitlab/lor0041/sae5-01-back.git
-```
+Before installing the project, ensure your environment meets the following requirements:
 
-2. Install dependances :
-```
-npm install
-```
+* **Node.js**: Latest LTS version recommended
+* **npm**: Included with Node.js
+* **Docker & Docker Compose**: Required if running the containerized environment or local backend services
+* **Core Technologies**: React 19, TypeScript 6, Vite 8, Tailwind CSS v4, DaisyUI v5, Wouter, `html5-qrcode`, and `vite-plugin-pwa`.
 
-3. Launch the docker containers :
-```
-docker compose up -d
-```
+## Installation & Configuration
 
-## Scripts
+1. **Clone the repository:**
 
-- `npm run dev` : Starts the development server.
-- `npm run build` : Builds the application for production. It generates optimized files in the `dist` folder, including the PWA assets and service worker.
-- `npm run preview`: Starts a local server to preview the production build. It allows you to test the application and its PWA features (such as installation and caching) before deployment.
+   ```bash
+   git clone https://iut-info.univ-reims.fr/gitlab/lor0041/sae5-01-front.git
+   cd sae5-01-front
+   ```
 
-## Examples of users
+2. **Install Node dependencies:**
 
-| Email            | Password      |
-|------------------|---------------|
-| user@user.com    | test          |
-| admin@admin.com  | test          |
+   ```bash
+   npm install
+   ```
+3. **Start Docker containers:**
 
-## Application features
+   ```bash
+   docker compose up -d
+   ```
 
-When you're logged in, you can :
-- change your profile (avatar, firstname, lastname, email, password).
-- see details and search a specific user or a specific team in the "Communauté" tab.
-- join or create a group of player, to play later as a group.
-- In the "Chasses" tab you can see all available hunts, your ongoing hunts and your finished hunts.
-- When you're playing, you can pause your session ONLY after you answer correctly at one riddle.
-- To prevent participants from cheating on their time (and their ranking), we have limited each player to a single entry per hunt. 
+4. **Start the development server:**
+
+   ```bash
+   npm run dev
+   ```
+
+## NPM Scripts
+
+All development, build, and code quality workflows are managed via `package.json` scripts.
+
+### Development & Build Scripts
+
+| Command | Description |
+| :--- | :--- |
+| `npm run dev` | Starts the Vite local development server with Hot Module Replacement (HMR). |
+| `npm run build` | Type-checks the project using TypeScript (`tsc -b`) and bundles the production application into the `dist/` directory, including PWA assets and the Service Worker. |
+| `npm run preview` | Serves the production `dist/` build locally to test offline capabilities, service worker caching, and PWA installation before deployment. |
+
+### Code Quality Scripts
+
+| Command | Description |
+| :--- | :--- |
+| `npm run lint` | Runs ESLint across the entire codebase to detect TypeScript, React Hooks, and code style issues. |
+
+## Default Test Accounts
+
+Once the backend database and fixtures are initialized, you can log in using the following credentials:
+
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| **Standard User** | `user@user.com` | `test` |
+| **Administrator** | `admin@admin.com` | `test` |
+
+## Application Features
+
+Once authenticated, players have access to the following features:
+
+* **Progressive Web App (PWA):** Installable on mobile and desktop devices with offline asset caching via Service Workers.
+* **Profile Management:** Update personal details (first name, last name, email, password) and change your profile avatar.
+* **Community Hub (*Communauté*):** Search for and view detailed profiles of other players and teams.
+* **Player Groups:** Create or join a player group to participate in treasure hunts collaboratively.
+* **Treasure Hunt Browser (*Chasses*):** Browse all available hunts, resume ongoing sessions, and review completed hunts.
+* **Interactive Gameplay & Fair-Play Mechanics:**
+    * Solve riddles directly on your device, including native camera scanning for QR code riddles (`html5-qrcode`).
+    * **Controlled Pausing:** Active hunt sessions can **only** be paused immediately after submitting a correct answer to a riddle.
+    * **Anti-Cheat Limit:** To preserve leaderboard integrity and prevent time manipulation, each player is strictly limited to a single participation attempt per treasure hunt.
