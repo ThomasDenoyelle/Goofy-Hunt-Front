@@ -12,6 +12,7 @@ import useTimer, { formatTime } from "../../hooks/useTimer";
 import RiddleRenderer from "../../components/riddle/RiddleRenderer";
 import SuccessResult from "../../components/hunt/result/SuccessResult";
 import FailureResult from "../../components/hunt/result/FailureResult";
+import Loading from "../../components/Loading";
 
 type GameplayStep = "RIDDLE" | "SUCCESS" | "FAILURE";
 
@@ -232,9 +233,7 @@ export default function GameplayView() {
     }
     if (isLoading) {
         return (
-            <div className="flex flex-1 items-center justify-center">
-                <span className="loading loading-spinner loading-lg" />
-            </div>
+            <Loading text="Chargement..." />
         );
     }
 
@@ -320,10 +319,7 @@ export default function GameplayView() {
                 )}
 
                 {isFinishing && (
-                    <div className="flex items-center justify-center gap-2">
-                        <span className="loading loading-spinner loading-md" />
-                        <p className="font-bold">Finalisation de la partie...</p>
-                    </div>
+                    <Loading text="Finalisation de la chasse..." />
                 )}
 
                 {completionError && (
