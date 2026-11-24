@@ -1,5 +1,6 @@
 import { Link } from "wouter";
 import type { Review } from "../../types/review";
+import { getPublicAvatarUrl } from "../../services/userService";
 
 interface ReviewProps {
     review: Review;
@@ -34,11 +35,13 @@ export default function ReviewCard({
 
                 <div className="flex items-center gap-3">
 
-                    <div className="avatar placeholder">
-                        <Link href={`/users/${review.reviewer.id}`} className="flex h-[42px] w-[42px] hover:scale-90 transition-all duration-200 items-center justify-center rounded-full bg-primary text-white">
-                            <span className="text-sm font-bold">
-                                {review.reviewer.firstname.charAt(0).toUpperCase()}
-                            </span>
+                    <div className="avatar shrink-0">
+                        <Link href={`/users/${review.reviewer.id}`} className="block h-[42px] w-[42px] overflow-hidden rounded-full hover:scale-90 transition-all duration-200">
+                            <img
+                                src={getPublicAvatarUrl(review.reviewer.avatarName)}
+                                alt={`Photo de profil de ${review.reviewer.firstname} ${review.reviewer.lastname}`}
+                                className="h-full w-full object-cover"
+                            />
                         </Link>
                     </div>
 
