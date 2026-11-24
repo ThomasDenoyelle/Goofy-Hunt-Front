@@ -9,7 +9,7 @@ export function TeamLeaveModal({groupId, dialogId} : {groupId: string,dialogId: 
     const handleDelete = async (e : Event) => {
         e.preventDefault();
         if (!token) return;
-        setLocation("/");
+        setLocation("/community");
         await leaveTeam(groupId, token);
     }
 
