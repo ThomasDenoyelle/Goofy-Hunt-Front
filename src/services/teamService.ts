@@ -81,6 +81,18 @@ export async function joinTeam(code : string, token : string): Promise<Team> {
     )
 }
 
+export async function deleteTeam(groupId: string, token: string): Promise<void> {
+    return await apiFetch<void>(
+        "/player_groups/" + groupId,
+        {
+            method: "DELETE",
+            headers: {
+                "Authorization": `Bearer ${token}`,
+            },
+        }
+    )
+}
+
 export async function addCurrentUserToTeam(groupCode: string, token: string): Promise<void> {
     return await apiFetch<void>(
         "/player_groups/join",
