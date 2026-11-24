@@ -360,6 +360,7 @@ export default function TreasureHuntDetailView() {
                 <ReviewFormModal
                     huntId={huntId}
                     huntTitle={hunt.title}
+                    review={userReview}
                     onClose={() => setIsReviewModalOpen(false)}
                     onCreated={handleReviewCreated}
                 />
