@@ -2,7 +2,10 @@ import {useEffect, useState} from "react";
 import {getTeam} from "../../services/teamService.ts";
 import useAuthContext from "../../contexts/useAuthContext.ts";
 import type {Team} from "../../types/team.ts";
-import {useRoute} from "wouter";
+import {useLocation, useRoute} from "wouter";
+import Loading from "../../components/Loading.tsx";
+import UserCard from "../../components/community/UserCard.tsx";
+import UserList from "../../components/community/UserList.tsx";
 
 export default function TeamView() {
     const [, params] =
@@ -11,39 +14,84 @@ export default function TeamView() {
     const teamId = params?.id;
     const [team, setTeam] = useState<Team | null>(null);
     const [loading, setLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
     const {token} = useAuthContext();
+    const [,setLocation] = useLocation();
 
     useEffect(() => {
         async function loadTeam() {
-            setLoading(true);
-            if (!token || !teamId) {return;}
-            const teamData = await getTeam(teamId, token)
-            setTeam(teamData)
-            setLoading(false);
+            try {
+                setLoading(true);
+                setError(null);
+
+                if (!token || !teamId) return;
+
+                const teamData = await getTeam(teamId, token);
+                setTeam(teamData);
+            } catch (error) {
+                console.error(error);
+                setError("Impossible de charger cette équipe.");
+            } finally {
+                setLoading(false);
+            }
         }
+
         loadTeam();
-    },[])
+    }, [teamId, token]);
+
+    if (loading) {
+        return (
+            <Loading text="Chargement de la team..." />
+        );
+    }
+
+    if (error || !team) {
+        return (
+            <div className="flex flex-1 flex-col items-center justify-center gap-4">
+                <p className="text-error">
+                    {error ?? "Cette équipe n'existe pas."}
+                </p>
+                <button
+                    className="btn btn-primary"
+                    onClick={() => setLocation("/community")}
+                >
+                    Retour à la communauté
+                </button>
+            </div>
+        );
+    }
+
     return (
-        <main className="min-h-screen px-4 pt-4 pb-24 flex flex-col gap-3 flex-1 overflow-hidden">
-        {
-            loading     ?
-                <div className="flex w-52 flex-col gap-4">
-                    <div className="flex items-center gap-4">
-                        <div className="skeleton h-16 w-16 shrink-0 rounded-full"></div>
-                        <div className="flex flex-col gap-4">
-                            <div className="skeleton h-4 w-20"></div>
-                            <div className="skeleton h-4 w-28"></div>
-                        </div>
-                    </div>
-                    <div className="skeleton h-32 w-full"></div>
-                </div>
-                :
-                <div>
-                    <h1>
-                        {team?.groupName}
-                    </h1>
-                </div>
-        }
-    </main>
-)
+        <div className="flex grow flex-col overflow-y-auto">
+            <div className="mb-8 w-full border-b border-base-300 bg-base-200 px-4 py-8 shadow-sm sm:px-8">
+                <h1 className="text-center text-3xl font-extrabold uppercase tracking-tight text-base-content">
+                    {team.groupName}
+                </h1>
+            </div>
+
+            <div className="mx-auto flex w-full flex-col gap-8 px-4 pb-8">
+                <section className="flex flex-col gap-3">
+                    <h2 className="text-lg font-extrabold">
+                        Propriétaire
+                    </h2>
+
+                    <UserCard user={team.owner} />
+                </section>
+
+                <section className="flex flex-col gap-3">
+                    <h2 className="text-lg font-extrabold">
+                        Membres ({team.teamates?.length})
+                    </h2>
+
+                    {team.teamates?.length > 0 ? (
+                        <UserList users={team.teamates} />
+                    ) : (
+                        <p className="text-sm text-base-content/60">
+                            Aucun membre dans cette équipe.
+                        </p>
+                    )}
+                </section>
+            </div>
+        </div>
+    );
 }
