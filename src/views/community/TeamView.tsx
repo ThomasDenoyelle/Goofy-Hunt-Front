@@ -15,7 +15,8 @@ export default function TeamView() {
     const [team, setTeam] = useState<Team | null>(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const {token} = useAuthContext();
+    const [code, setCode] = useState<string>("");
+    const {token, currentUser} = useAuthContext();
     const [,setLocation] = useLocation();
 
     useEffect(() => {
@@ -27,6 +28,10 @@ export default function TeamView() {
                 if (!token || !teamId) return;
 
                 const teamData = await getTeam(teamId, token);
+                if (teamData.owner.id == currentUser.id) {
+                    const code = await getTeamCode(teamData.id.toString(),token)
+                    setCode(code);
+                }
                 setTeam(teamData);
             } catch (error) {
                 console.error(error);
