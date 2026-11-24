@@ -12,6 +12,7 @@ import useTimer, { formatTime } from "../../hooks/useTimer";
 import RiddleRenderer from "../../components/riddle/RiddleRenderer";
 import SuccessResult from "../../components/hunt/result/SuccessResult";
 import FailureResult from "../../components/hunt/result/FailureResult";
+import Loading from "../../components/Loading";
 
 type GameplayStep = "RIDDLE" | "SUCCESS" | "FAILURE";
 
@@ -232,9 +233,7 @@ export default function GameplayView() {
     }
     if (isLoading) {
         return (
-            <div className="flex flex-1 items-center justify-center">
-                <span className="loading loading-spinner loading-lg" />
-            </div>
+            <Loading text="Chargement..." />
         );
     }
 
@@ -252,30 +251,6 @@ export default function GameplayView() {
                     Retour à la chasse
                 </button>
             </div>
-        );
-    }
-
-    // Toutes les énigmes ont été résolues.
-    if (!currentRiddle) {
-        return (
-            <main className="flex flex-1 flex-col items-center justify-center gap-4 p-4">
-                <h1 className="text-3xl font-black">
-                    Félicitations !
-                </h1>
-
-                <p>Tu as terminé toutes les énigmes.</p>
-
-                <p className="font-mono text-xl font-bold">
-                    Temps total : {formatTime(elapsedSeconds)}
-                </p>
-
-                <button
-                    className="btn btn-primary"
-                    onClick={() => setLocation(`/hunts/${huntId}`)}
-                >
-                    Retour à la chasse
-                </button>
-            </main>
         );
     }
 
@@ -344,10 +319,7 @@ export default function GameplayView() {
                 )}
 
                 {isFinishing && (
-                    <div className="flex items-center justify-center gap-2">
-                        <span className="loading loading-spinner loading-md" />
-                        <p className="font-bold">Finalisation de la partie...</p>
-                    </div>
+                    <Loading text="Finalisation de la chasse..." />
                 )}
 
                 {completionError && (

@@ -6,6 +6,7 @@ import useAuthContext from "../../contexts/useAuthContext";
 import { getTreasureHuntAttempt } from "../../services/treasureHuntAttemptService";
 import type { TreasureHuntAttempt } from "../../types/hunt";
 import { formatTime } from "../../hooks/useTimer";
+import Loading from "../../components/Loading";
 
 export default function TreasureHuntFinishedView() {
     const [, params] = useRoute("/hunts/:id/finished/:attemptId");
@@ -54,9 +55,7 @@ export default function TreasureHuntFinishedView() {
 
     if (loading) {
         return (
-            <main className="flex min-h-full w-full items-center justify-center">
-                <span className="loading loading-spinner loading-lg" />
-            </main>
+            <Loading text="Chargement..." />
         );
     }
 
