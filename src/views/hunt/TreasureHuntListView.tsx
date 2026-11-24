@@ -57,19 +57,25 @@ export default function TreasureHuntListView() {
                     setHuntAttempts([]);
                     setTotalPages(result.totalPages);
                 } else {
-                    const result = await getHuntAttemptsPage({
+                    const options = {
                         page,
                         playerId: currentUser.id,
-                        status: activeTab,
                         search: debouncedSearch,
                         token: token ?? undefined,
-                    });
+                    };
+
+                    const result = activeTab === "IN_PROGRESS"
+                        ? await Promise.all([
+                            getHuntAttemptsPage({ ...options, status: "IN_PROGRESS" }),
+                            getHuntAttemptsPage({ ...options, status: "PAUSED" }),
+                        ])
+                        : [await getHuntAttemptsPage({ ...options, status: "COMPLETED" })];
 
                     if (cancelled) return;
 
-                    setHuntAttempts(result.items);
+                    setHuntAttempts(result.flatMap((response) => response.items));
                     setHunts([]);
-                    setTotalPages(result.totalPages);
+                    setTotalPages(Math.max(...result.map((response) => response.totalPages)));
                 }
             } catch (error) {
                 if (cancelled) return;
