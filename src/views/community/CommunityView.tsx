@@ -1,24 +1,41 @@
-import { useEffect, useMemo, useState } from "react";
+import {type ReactNode, useEffect, useState} from "react";
 
 import { getUsers } from "../../services/userService";
-import { getTeams } from "../../services/teamService";
+import {getTeams, getTeamsUserMemberOf, getTeamsUserOwnerOf} from "../../services/teamService";
 
 import type { User } from "../../types/user";
 import type { Team } from "../../types/team";
-import UserList from "../../components/community/UserList";
-import TeamList from "../../components/community/TeamList";
+import useSearchQuery from "../../hooks/useSearchQuery";
+import SearchField from "../../components/SearchField.tsx";
 import Loading from "../../components/Loading";
+import TeamList from "../../components/community/TeamList.tsx";
+import UserList from "../../components/community/UserList.tsx";
+import useAuthContext from "../../contexts/useAuthContext.ts";
+import {TeamCreateModal} from "../../components/community/TeamCreateModal.tsx";
+import {TeamJoinModal} from "../../components/community/TeamJoinModal.tsx";
 
 type CommunityTab = "users" | "teams";
+type TeamTab = "global" | "userTeams";
 
 export default function CommunityView() {
     const [activeTab, setActiveTab] =
-        useState<CommunityTab>("users");
+        useState<CommunityTab>("teams");
+    const [teamTab, setTeamTab] = useState<TeamTab>("global");
 
-    const [search, setSearch] = useState("");
+    const { currentUser, token } = useAuthContext();
 
     const [users, setUsers] = useState<User[]>([]);
     const [teams, setTeams] = useState<Team[]>([]);
+
+     const {searchQuery: userSearchQuery,setSearchQuery: setUserSearchQuery, filteredListFromQuery: filteredUserListFromQuery} = useSearchQuery<User>({
+        objectList: users,
+        getQuerySubject: (user) => `${user.firstname} ${user.lastname}`
+    });
+
+    const {searchQuery: teamSearchQuery,setSearchQuery: setTeamSearchQuery, filteredListFromQuery: filteredTeamListFromQuery} = useSearchQuery<Team>({
+        objectList: teams,
+        getQuerySubject: (team) => `${team.groupName}`
+    });
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -28,14 +45,20 @@ export default function CommunityView() {
             try {
                 setLoading(true);
                 setError(null);
-
-                const [usersData, teamsData] = await Promise.all([
-                    getUsers(),
-                    getTeams(),
-                ]);
-
-                setUsers(usersData);
-                setTeams(teamsData);
+                if (activeTab == "users") {
+                    const userData = await getUsers();
+                    setUsers(userData);
+                } else {
+                    if (teamTab == "global") {
+                        const teamData = await getTeams();
+                        setTeams(teamData);
+                    } else {
+                        if (!token) {return;}
+                        const teamMemberOfData = await getTeamsUserMemberOf(token);
+                        const teamOwnerOfData = await getTeamsUserOwnerOf(token);
+                        setTeams([...teamOwnerOfData,...teamMemberOfData]);
+                    }
+                }
             } catch (error) {
                 console.error(error);
                 setError("Impossible de charger la communauté.");
@@ -45,59 +68,39 @@ export default function CommunityView() {
         }
 
         loadCommunity();
-    }, []);
-
-    const filteredUsers = useMemo(() => {
-        const query = search.toLowerCase().trim();
-
-        return users.filter((user) => {
-            const fullName =
-                `${user.firstname} ${user.lastname}`.toLowerCase();
-
-            return fullName.includes(query);
-        });
-    }, [users, search]);
-
-    const filteredTeams = useMemo(() => {
-        const query = search.toLowerCase().trim();
-
-        return teams.filter((team) =>
-            team.name.toLowerCase().includes(query)
-        );
-    }, [teams, search]);
+    }, [activeTab,teamTab]);
 
     function changeTab(tab: CommunityTab) {
         setActiveTab(tab);
-        setSearch("");
+    }
+
+    const getContent : () => ReactNode = () => {
+        if (loading) {
+            return (
+                <Loading text="Chargement de users et teams..." />
+            )
+        } else if (error) {
+            return (
+                <div className="alert alert-error">
+                    <i className="fa-solid fa-circle-exclamation"></i>
+                    <span>{error}</span>
+                </div>
+            );
+        } else if (activeTab === "users") {
+            return <UserList users={filteredUserListFromQuery} />
+        } else if (activeTab === "teams") {
+            return <TeamList teams={filteredTeamListFromQuery} />
+        }
+        return;
     }
 
     return (
-        <main className="min-h-screen px-5 pt-7 pb-24 flex flex-col flex-1 overflow-hidden">
-
-            {/* Header */}
-            <header className="mb-6 shrink-0">
-                <h1 className="font-title text-[34px] leading-none font-normal tracking-[-1px] text-center">
-                    COMMUNAUTÉ
-                </h1>
-            </header>
-
+        <main className="min-h-screen px-4 pt-4 pb-24 flex flex-col gap-3 flex-1 overflow-hidden">
             {/* Tabs */}
-            <div className="mb-4 flex w-full rounded-xl bg-grey-custom p-1.5 shrink-0">
+            <div className="flex gap-1 w-full rounded-xl bg-grey-custom shrink-0">
                 <button
                     type="button"
-                    className={`tab h-auto flex-1 rounded-xl py-1 text-xs font-extrabold uppercase transition-colors ${
-                        activeTab === "users"
-                            ? "bg-primary text-white"
-                            : "bg-transparent text-gray-500"
-                    }`}
-                    onClick={() => changeTab("users")}
-                >
-                    Les utilisateurs
-                </button>
-
-                <button
-                    type="button"
-                    className={`tab h-auto flex-1 rounded-xl py-[11px] text-xs font-extrabold uppercase transition-colors ${
+                    className={`tab h-auto flex-1 rounded-xl py-[11px] text-md font-extrabold uppercase transition-colors ${
                         activeTab === "teams"
                             ? "bg-primary text-white"
                             : "bg-transparent text-gray-500"
@@ -106,71 +109,56 @@ export default function CommunityView() {
                 >
                     Les teams
                 </button>
+
+                <button
+                    type="button"
+                    className={`tab h-auto flex-1 rounded-xl py-1 text-md font-extrabold uppercase transition-colors ${
+                        activeTab === "users"
+                            ? "bg-primary text-white"
+                            : "bg-transparent text-gray-500"
+                    }`}
+                    onClick={() => changeTab("users")}
+                >
+                    Les utilisateurs
+                </button>
             </div>
+
+            {/* Team Tabs && Team crud buttons*/}
+            { activeTab === "teams" &&
+                <div className="flex flex-row max-[340px]:flex-col items-center gap-2 shrink-0">
+                    <div className="tabs tabs-box p-1.5">
+                        <input type="radio" name="team_tabs" className="tab" aria-label="Toutes les teams" onClick={() => setTeamTab("global")} defaultChecked/>
+                        <input type="radio" name="team_tabs" className="tab" aria-label="Mes teams" onClick={() => setTeamTab("userTeams")} checked={teamTab === "userTeams"}/>
+                    </div>
+                    <div className="flex flex-1 flex-row justify-center items-center">
+                        {teamTab === "global" ?
+                            (<button className="btn" onClick={()=> {
+                                const dialog = document.getElementById("team_join_modal") as HTMLDialogElement;
+                                dialog.showModal();
+                            }}>Rejoindre</button>)
+                            :
+                            (<button className="btn" onClick={()=> {
+                                const dialog = document.getElementById("team_create_modal") as HTMLDialogElement;
+                                dialog.showModal();
+                            }}>Créer</button>)
+                        }
+                        <TeamCreateModal dialogId="team_create_modal" />
+                        <TeamJoinModal dialogId="team_join_modal" />
+                    </div>
+                </div>
+            }
 
             {/* Recherche */}
-            <div className="input input-bordered mb-5 flex w-full items-center gap-3 rounded-[14px] bg-base-200 shrink-0">
-                <i className="fa-solid fa-magnifying-glass text-sm text-[#888]"></i>
-
-                <input
-                    type="text"
-                    value={search}
-                    onChange={(event) =>
-                        setSearch(event.target.value)
-                    }
-                    placeholder={
-                        activeTab === "users"
-                            ? "Rechercher un utilisateur..."
-                            : "Rechercher une team..."
-                    }
-                    className="grow bg-transparent text-sm outline-none"
-                />
-
-                {search && (
-                    <button
-                        type="button"
-                        onClick={() => setSearch("")}
-                        aria-label="Effacer"
-                        className="btn btn-ghost btn-circle btn-xs"
-                    >
-                        <i className="fa-solid fa-xmark"></i>
-                    </button>
-                )}
-            </div>
+            {
+                activeTab === "users" ?
+                    <SearchField searchQuery={userSearchQuery} setSearchQuery={setUserSearchQuery} />
+                    :
+                    <SearchField searchQuery={teamSearchQuery} setSearchQuery={setTeamSearchQuery} />
+            }
 
             {/* Contenu */}
-            <section className="flex flex-col gap-3 flex-1 min-h-0 overflow-y-auto">
+                {getContent()}
 
-                {loading ? (
-                    <Loading text="Chargement de users et teams..." />
-                ) : error ? (
-                    <div className="alert alert-error">
-                        <i className="fa-solid fa-circle-exclamation"></i>
-                        <span>{error}</span>
-                    </div>
-                ) : activeTab === "users" ? (
-
-                    filteredUsers.length > 0 ? (
-                        <UserList users={filteredUsers} />
-                    ) : (
-                        <p className="py-8 text-center text-sm text-base-content/60">
-                            Aucun utilisateur trouvé.
-                        </p>
-                    )
-
-                ) : (
-
-                    filteredTeams.length > 0 ? (
-                        <TeamList teams={filteredTeams} />
-                    ) : (
-                        <p className="py-8 text-center text-sm text-base-content/60">
-                            Aucune team trouvée.
-                        </p>
-                    )
-
-                )}
-
-            </section>
         </main>
     );
 }
