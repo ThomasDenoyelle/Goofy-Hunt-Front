@@ -107,3 +107,16 @@ export async function leaveTeam(groupId: string, token: string): Promise<void> {
         }
     )
 }
+
+export async function getTeamCode(groupId: string, token: string): Promise<string> {
+    const data = await apiFetch<{ groupCode: string }>(
+        `/player_groups/${groupId}/groupCode`,
+        {
+            method: "GET",
+            headers: {
+                "Authorization": `Bearer ${token}`,
+            },
+        }
+    )
+    return data.groupCode
+}
