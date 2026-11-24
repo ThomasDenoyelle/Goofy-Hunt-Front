@@ -18,7 +18,7 @@ export default function UserList({ users }: UserListProps) {
                     ))
                 ) : (
                     <p className="py-8 text-center text-sm text-base-content/60">
-                        Aucune équipe trouvée.
+                        Aucun utilisateur trouvé.
                     </p>
                 )
             }
