@@ -1,6 +1,7 @@
 import { Link } from "wouter";
 import type { Review } from "../../types/review";
 import { getPublicAvatarUrl } from "../../services/userService";
+import StarRating from "./StarRating";
 
 interface ReviewProps {
     review: Review;
@@ -52,21 +53,7 @@ export default function ReviewCard({
                         </p>
 
                         <div className="flex items-center gap-2">
-                            <div className="flex gap-[3px] text-xs text-primary">
-                                {Array.from(
-                                    { length: 5 },
-                                    (_, index) => (
-                                        <i
-                                            key={index}
-                                            className={
-                                                index < review.rating
-                                                    ? "fa-solid fa-star"
-                                                    : "fa-regular fa-star"
-                                            }
-                                        />
-                                    )
-                                )}
-                            </div>
+                            <StarRating rating={review.rating} className="text-xs text-primary" />
 
                             {review.reviewDate && (
                                 <time
