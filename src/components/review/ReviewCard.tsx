@@ -28,7 +28,7 @@ export default function ReviewCard({
     onDelete,
 }: ReviewProps) {
     return (
-        <article className="border-b border-base-300 py-4 last:border-b-0">
+        <article className="border-b border-base-300 py-4 font-sans last:border-b-0">
 
             {/* HEADER */}
             <div className="flex items-start justify-between gap-3">
