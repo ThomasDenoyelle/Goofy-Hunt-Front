@@ -133,7 +133,7 @@ export default function ReviewForm({
                     rows={5}
                     maxLength={MAX_COMMENT_LENGTH}
                     placeholder="Énigmes, ambiance, difficulté… racontez votre expérience !"
-                    className="w-full resize-none rounded-2xl border-2 border-black bg-cream-custom px-4 py-3 text-sm font-bold placeholder:text-black/40 focus:outline-none focus:ring-2 focus:ring-secondary"
+                    className="w-full resize-none rounded-2xl border-2 border-black bg-cream-custom px-4 py-3 font-sans text-base font-medium placeholder:text-black/40 focus:outline-none focus:ring-2 focus:ring-secondary"
                     value={comment}
                     onChange={(event) => setComment(event.target.value)}
                 />
