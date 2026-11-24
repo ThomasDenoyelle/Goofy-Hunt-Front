@@ -4,8 +4,7 @@ import { useLocation, useRoute } from "wouter";
 import { getHunt, getHuntAttempts } from "../../services/treasureHuntService";
 
 import type { TreasureHunt, TreasureHuntAttempt } from "../../types/hunt";
-import type { Review } from "../../types/review";
-import { getHuntReviews, deleteReview } from "../../services/reviewService";
+import { deleteReview } from "../../services/reviewService";
 import ReviewList from "../../components/review/ReviewList";
 import ReviewFormModal from "../../components/review/ReviewFormModal";
 import DeleteReviewModal from "../../components/review/DeleteReviewModal";
@@ -25,8 +24,6 @@ export default function TreasureHuntDetailView() {
     const [hunt, setHunt] = useState<TreasureHunt | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-
-    const [reviews, setReviews] = useState<Review[]>([]);
 
     const [isRoomModalOpen, setIsRoomModalOpen] = useState(false);
     const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
@@ -84,12 +81,6 @@ export default function TreasureHuntDetailView() {
                         );
 
                     setExistingAttempt(resumableAttempts[0] ?? null);
-
-                    setHasCompletedHunt(
-                        attempts.some(
-                            (attempt) => attempt.status === "COMPLETED"
-                        )
-                    );
                 } else {
                     setExistingAttempt(null);
                     setHasCompletedAttempt(false);
@@ -102,16 +93,6 @@ export default function TreasureHuntDetailView() {
             }
         }
 
-        async function loadReviews() {
-            try {
-                const reviewsData = await getHuntReviews(huntId);
-                setReviews(reviewsData);
-            } catch (error) {
-                console.error(error);
-            }
-        }
-
-        loadReviews();
         loadHunt();
     }, [currentUserId, huntId, token]);
 
@@ -202,8 +183,6 @@ export default function TreasureHuntDetailView() {
 
             const attempt = await createTreasureHuntAttempt(huntId, token);
 
-            console.log("Tentative créée :", attempt);
-
             setIsRoomModalOpen(false);
             setLocation(`/hunts/${huntId}/gameplay/${attempt.id}`);
         } catch (error) {
@@ -216,9 +195,12 @@ export default function TreasureHuntDetailView() {
         }
     }
 
-    const userReview = hunt?.reviews?.find(
-        (review) => review.reviewer?.id === currentUser?.id
-    );
+    const userReview =
+        currentUserId === null
+            ? undefined
+            : hunt?.reviews?.find(
+                  (review) => review.reviewer?.id === currentUserId
+              );
     const hasReviewed = userReview !== undefined;
 
     if (loading) {
@@ -295,7 +277,7 @@ export default function TreasureHuntDetailView() {
                     "REPRENDRE"
                 ) : (
                     "DÉMARRER"
-    )}
+                )}
             </button>
 
             {/* Informations */}
@@ -329,7 +311,7 @@ export default function TreasureHuntDetailView() {
                 </div>
             </section>
 
-            {hasCompletedHunt || hasReviewed ? (
+            {hasCompletedAttempt || hasReviewed ? (
                 <button
                     type="button"
                     className="btn mb-4 min-h-12 w-full rounded-[28px] border-[3px] border-black bg-cream-custom text-[13px] font-black text-orange-custom hover:bg-cream-custom"
@@ -343,27 +325,6 @@ export default function TreasureHuntDetailView() {
                     <i className="fa-solid fa-lock" />
                     Terminez la chasse pour pouvoir laisser un avis.
                 </p>
-            )}
-
-            <ReviewList
-                hunt={hunt}
-                currentUserId={currentUser?.id}
-                onEditReview={() => setIsReviewModalOpen(true)}
-                onDeleteReview={() => setIsDeleteModalOpen(true)}
-            />
-
-            {attemptError && (
-                <p className="text-error text-sm font-bold">{attemptError}</p>
-            )}
-
-            {isReviewModalOpen && (
-                <ReviewFormModal
-                    huntId={huntId}
-                    huntTitle={hunt.title}
-                    review={userReview}
-                    onClose={() => setIsReviewModalOpen(false)}
-                    onCreated={handleReviewCreated}
-                />
             )}
 
             <ReviewList

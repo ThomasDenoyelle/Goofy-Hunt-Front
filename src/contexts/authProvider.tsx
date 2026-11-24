@@ -39,7 +39,6 @@ export default function AuthProvider({children}: AuthProviderProps) {
             setCurrentUser(currentUserData);
         } catch (error) {
             console.error("Erreur lors de la récupération de l'utilisateur", error);
-            console.log("Error when settings de current user data");
         }
     };
 
