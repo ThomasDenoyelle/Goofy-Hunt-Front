@@ -1,6 +1,7 @@
 import { Link } from "wouter";
 import type { TreasureHuntAttempt } from "../../types/hunt";
 import HuntRatingBadge from "./HuntRatingBadge";
+import HuntCreatedAt from "./HuntCreatedAt";
 
 interface HuntCardProps {
     huntAttempt: TreasureHuntAttempt;
@@ -35,6 +36,8 @@ export default function TreasureHuntAttemptCard({ huntAttempt }: HuntCardProps) 
                                 {huntAttempt.treasureHunt.createdBy.name}
                             </span>
                         </p>
+
+                        <HuntCreatedAt createdAt={huntAttempt.treasureHunt.createdAt} />
 
                         <p>
                             {huntAttempt.treasureHunt.description}
