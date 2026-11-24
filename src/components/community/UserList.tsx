@@ -7,7 +7,7 @@ interface UserListProps {
 
 export default function UserList({ users }: UserListProps) {
     return (
-        <div className="flex flex-col w-full gap-3 flex-1 min-h-0 overflow-y-auto">
+        <div className="flex flex-col w-full gap-3">
             {
                 users.length > 0 ? (
                     users.map((user) => (
