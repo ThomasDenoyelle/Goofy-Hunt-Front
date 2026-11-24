@@ -7,7 +7,7 @@ interface TeamListProps{
 
 export default function TeamList({ teams }: TeamListProps) {
     return (
-        <div className="flex w-full flex-col gap-4">
+        <div className="flex w-full flex-col gap-2">
             {teams.map((team) => (
                 <TeamCard
                     key = {team.id}

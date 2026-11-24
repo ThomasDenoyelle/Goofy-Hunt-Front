@@ -4,6 +4,7 @@ import TreasureHuntList from "../../components/hunt/TreasureHuntList";
 import TreasureHuntAttemptList from "../../components/hunt/TreasureHuntAttemptList";
 import { getHunts, getHuntAttempts } from "../../services/treasureHuntService";
 import useAuthContext from "../../contexts/useAuthContext";
+import Loading from "../../components/Loading";
 
 type HuntTab = "ALL" | "IN_PROGRESS" | "COMPLETED";
 
@@ -154,15 +155,7 @@ export default function TreasureHuntListView() {
             <section className="flex min-h-0 w-full flex-1 flex-col gap-4 overflow-y-auto pb-8">
 
                 {loading ? (
-
-                    <div className="flex flex-col items-center justify-center py-12">
-                        <span className="loading loading-spinner loading-lg text-primary"></span>
-
-                        <p className="mt-4 text-sm text-base-content/70">
-                            Chargement des chasses...
-                        </p>
-                    </div>
-
+                    <Loading text="Chargement des chasses" />
                 ) : error ? (
 
                     <div className="alert alert-error">
