@@ -1,5 +1,5 @@
 import {useEffect, useState} from "react";
-import {getTeam} from "../../services/teamService.ts";
+import {getTeam, getTeamCode} from "../../services/teamService.ts";
 import useAuthContext from "../../contexts/useAuthContext.ts";
 import type {Team} from "../../types/team.ts";
 import {useLocation, useRoute} from "wouter";
@@ -80,11 +80,11 @@ export default function TeamView() {
 
                 <section className="flex flex-col gap-3">
                     <h2 className="text-lg font-extrabold">
-                        Membres ({team.teamates?.length})
+                        Membres ({team.players?.length})
                     </h2>
 
-                    {team.teamates?.length > 0 ? (
-                        <UserList users={team.teamates} />
+                    {team.players?.length > 0 ? (
+                        <UserList users={team.players} />
                     ) : (
                         <p className="text-sm text-base-content/60">
                             Aucun membre dans cette équipe.
