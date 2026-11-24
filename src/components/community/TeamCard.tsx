@@ -1,11 +1,13 @@
 import type { Team } from "../../types/team";
 import {Link} from "wouter";
+import useAuthContext from "../../contexts/useAuthContext.ts";
 
 interface TeamCardProps {
     team: Team;
 }
 
 export default function TeamCard({ team }: TeamCardProps) {
+    const {currentUser} = useAuthContext();
     return (
         <Link href={`/teams/${team.id}`} className="card card-side w-full items-center rounded-[14px] border border-base-300 bg-base-200 p-[13px] shadow-none">
             
@@ -17,7 +19,7 @@ export default function TeamCard({ team }: TeamCardProps) {
 
             <div className="card-body min-w-0 flex-1 gap-0 p-0 pl-[13px]">
                 <h3 className="truncate text-[14px] font-extrabold">
-                    {team.groupName}
+                    {team.owner.id == currentUser.id && <i className="fa-brands fa-web-awesome"></i>} {team.groupName}
                 </h3>
             </div>
 
