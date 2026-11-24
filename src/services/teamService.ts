@@ -107,13 +107,3 @@ export async function leaveTeam(groupId: string, token: string): Promise<void> {
         }
     )
 }
-
-export async function getTeam(id: number, token: string): Promise<Team> {
-    return await apiFetch<Team>(
-        `/teams/${id}`, {
-            headers: {
-                "Authorization": `Bearer ${token}`
-            }
-        }
-    );
-}
