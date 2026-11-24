@@ -61,7 +61,7 @@ export default function TeamView() {
                     <TeamDeleteModal dialogId="team_delete_modal" groupId={team.id.toString()}/>
                 </div>
             )
-        } else if (team?.players.includes(currentUser.id)) {
+        } else if (team?.players.filter((user) => user.id == currentUser.id)) {
             return (
                 <div className="flex flex-row justify-evenly items-center">
                     <button className="btn btn-error" onClick={()=> {
