@@ -7,7 +7,6 @@ import type { TreasureHunt, TreasureHuntAttempt } from "../../types/hunt";
 import type { Review } from "../../types/review";
 import { getHuntReviews, deleteReview } from "../../services/reviewService";
 import ReviewList from "../../components/review/ReviewList";
-import DeleteReviewModal from "../../components/review/DeleteReviewModal";
 import ReviewFormModal from "../../components/review/ReviewFormModal";
 import DeleteReviewModal from "../../components/review/DeleteReviewModal";
 import JoinHuntModal from "../../components/hunt/JoinHuntModal";
