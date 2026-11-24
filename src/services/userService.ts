@@ -2,6 +2,7 @@ import type { User } from "../types/user";
 import { apiFetch } from "./api";
 import { fetchPage } from "./pagination";
 import type { ApiPlatformCollection, PaginatedResult } from "./pagination";
+import type { SortDirection } from "../types/hunt";
 
 export async function getUsers(): Promise<User[]> {
     const data = await apiFetch<ApiPlatformCollection<User>>(
@@ -17,9 +18,10 @@ export async function getUsers(): Promise<User[]> {
  */
 export async function getUsersPage(
     page: number,
-    search?: string
+    search?: string,
+    order: SortDirection = "asc"
 ): Promise<PaginatedResult<User>> {
-    const params = new URLSearchParams({ page: String(page) });
+    const params = new URLSearchParams({ page: String(page), order });
 
     if (search) {
         params.set("search", search);
