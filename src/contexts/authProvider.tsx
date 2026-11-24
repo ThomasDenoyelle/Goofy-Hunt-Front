@@ -7,6 +7,16 @@ import { getMe } from "../services/userService";
 
 const API_URL = "http://localhost:8000";
 
+async function clearRefreshTokenCookie(): Promise<void> {
+    await fetch(`${API_URL}/auth/logout`, {
+        headers: {
+            "Content-Type": "application/json",
+        },
+        method: "POST",
+        credentials: "include"
+    });
+}
+
 interface AuthProviderProps {
     children: React.ReactNode
 }
@@ -51,13 +61,7 @@ export default function AuthProvider({children}: AuthProviderProps) {
 
     const logout = async () => {
         try{
-            await fetch(`${API_URL}/auth/logout`, {
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                method: "POST",
-                credentials: "include"
-            })
+            await clearRefreshTokenCookie();
         } catch{
             console.log("Error when logout")
         } finally{
@@ -96,6 +100,9 @@ export default function AuthProvider({children}: AuthProviderProps) {
                 })
 
                 if (!response.ok){
+                    if (response.status === 401) {
+                        await clearRefreshTokenCookie();
+                    }
                     setToken(null);
                     return;
                 }
