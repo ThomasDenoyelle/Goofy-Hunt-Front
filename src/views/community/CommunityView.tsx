@@ -56,7 +56,7 @@ export default function CommunityView() {
                         if (!token) {return;}
                         const teamMemberOfData = await getTeamsUserMemberOf(token);
                         const teamOwnerOfData = await getTeamsUserOwnerOf(token);
-                        setTeams([...teamOwnerOfData, ...teamMemberOfData]);
+                        setTeams([...teamOwnerOfData,...teamMemberOfData]);
                     }
                 }
             } catch (error) {
@@ -89,11 +89,7 @@ export default function CommunityView() {
         } else if (activeTab === "users") {
             return <UserList users={filteredUserListFromQuery} />
         } else if (activeTab === "teams") {
-            if (teamTab === "global") {
-                return <TeamList teams={filteredTeamListFromQuery} />
-            } else {
-                return <TeamList teams={filteredTeamListFromQuery.filter((team) => team.owner.id == currentUser.id)} />
-            }
+            return <TeamList teams={filteredTeamListFromQuery} />
         }
         return;
     }
