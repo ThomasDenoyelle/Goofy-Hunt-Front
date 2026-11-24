@@ -8,7 +8,7 @@ interface HuntSortControlProps {
 const SORT_OPTIONS: { value: HuntSortField; label: string }[] = [
     { value: "createdAt", label: "Date de création" },
     { value: "rating", label: "Note moyenne" },
-    { value: "attempts", label: "Nombre de tentatives" },
+    { value: "attempts", label: "Popularité" },
 ];
 
 export default function HuntSortControl({ sort, onChange }: HuntSortControlProps) {
