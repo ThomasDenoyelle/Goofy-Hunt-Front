@@ -1,11 +1,17 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { TreasureHunt, TreasureHuntAttempt } from "../../types/hunt";
 import TreasureHuntList from "../../components/hunt/TreasureHuntList";
 import TreasureHuntAttemptList from "../../components/hunt/TreasureHuntAttemptList";
-import { getHunts, getHuntAttempts } from "../../services/treasureHuntService";
+import Pagination from "../../components/common/Pagination";
+import {
+    getHuntsPage,
+    getHuntAttemptsPage,
+} from "../../services/treasureHuntService";
 import useAuthContext from "../../contexts/useAuthContext";
 
 type HuntTab = "ALL" | "IN_PROGRESS" | "COMPLETED";
+
+const SEARCH_DEBOUNCE_MS = 300;
 
 export default function TreasureHuntListView() {
     const [activeTab, setActiveTab] = useState<HuntTab>("ALL");
@@ -18,58 +24,88 @@ export default function TreasureHuntListView() {
     const [error, setError] = useState<string | null>(null);
 
     const [search, setSearch] = useState("");
+    const [debouncedSearch, setDebouncedSearch] = useState("");
+
+    const [page, setPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+    const listRef = useRef<HTMLElement>(null);
 
     useEffect(() => {
+        const timeout = setTimeout(() => {
+            setDebouncedSearch(search.trim());
+            setPage(1);
+        }, SEARCH_DEBOUNCE_MS);
+
+        return () => clearTimeout(timeout);
+    }, [search]);
+
+    useEffect(() => {
+        let cancelled = false;
+
         async function loadData() {
             try {
                 setLoading(true);
                 setError(null);
 
-                const [huntsData, attemptsData] = await Promise.all([
-                    getHunts(),
-                    getHuntAttempts(currentUser.id, undefined, token ?? undefined),
-                ]);
+                if (activeTab === "ALL") {
+                    const result = await getHuntsPage(page, debouncedSearch);
 
-                setHunts(huntsData);
-                setHuntAttempts(attemptsData);
+                    if (cancelled) return;
+
+                    setHunts(result.items);
+                    setHuntAttempts([]);
+                    setTotalPages(result.totalPages);
+                } else {
+                    const result = await getHuntAttemptsPage({
+                        page,
+                        playerId: currentUser.id,
+                        status: activeTab,
+                        search: debouncedSearch,
+                        token: token ?? undefined,
+                    });
+
+                    if (cancelled) return;
+
+                    setHuntAttempts(result.items);
+                    setHunts([]);
+                    setTotalPages(result.totalPages);
+                }
             } catch (error) {
+                if (cancelled) return;
+
                 console.error(error);
 
                 setError(
                     "Impossible de récupérer les chasses."
                 );
             } finally {
-                setLoading(false);
+                if (!cancelled) {
+                    setLoading(false);
+                }
             }
         }
 
         loadData();
-    }, [currentUser.id, token]);
 
-    const filteredHunts = useMemo(() => {
-        const query = search.toLowerCase().trim();
-
-        return hunts.filter((hunt) =>
-            hunt.title.toLowerCase().includes(query)
-        );
-    }, [hunts, search]);
-
-    const filteredAttempts = useMemo(() => {
-        if (activeTab === "ALL") {
-            return [];
-        }
-        const query = search.toLowerCase().trim();
-
-        return huntAttempts.filter((huntAttempt) => 
-            huntAttempt.status === activeTab
-            && huntAttempt.treasureHunt.title.toLowerCase().includes(query)
-        );
-    }, [activeTab, huntAttempts, search]);
+        return () => {
+            cancelled = true;
+        };
+    }, [activeTab, page, debouncedSearch, currentUser.id, token]);
 
     const isEmpty =
         activeTab === "ALL"
-            ? filteredHunts.length === 0
-            : filteredAttempts.length === 0;
+            ? hunts.length === 0
+            : huntAttempts.length === 0;
+
+    function handleTabChange(tab: HuntTab) {
+        setActiveTab(tab);
+        setPage(1);
+    }
+
+    function goToPage(newPage: number) {
+        setPage(Math.min(Math.max(newPage, 1), totalPages));
+        listRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+    }
 
     return (
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-4 pt-2">
@@ -84,7 +120,7 @@ export default function TreasureHuntListView() {
                             ? "bg-primary text-white"
                             : "bg-transparent text-gray-500"
                     }`}
-                    onClick={() => setActiveTab("ALL")}
+                    onClick={() => handleTabChange("ALL")}
                 >
                     Tous
                 </button>
@@ -97,7 +133,7 @@ export default function TreasureHuntListView() {
                             : "bg-transparent text-gray-500"
                     }`}
                     onClick={() =>
-                        setActiveTab("IN_PROGRESS")
+                        handleTabChange("IN_PROGRESS")
                     }
                 >
                     En cours
@@ -111,7 +147,7 @@ export default function TreasureHuntListView() {
                             : "bg-transparent text-gray-500"
                     }`}
                     onClick={() =>
-                        setActiveTab("COMPLETED")
+                        handleTabChange("COMPLETED")
                     }
                 >
                     Terminées
@@ -151,7 +187,10 @@ export default function TreasureHuntListView() {
             </div>
 
             {/* LISTE */}
-            <section className="flex min-h-0 w-full flex-1 flex-col gap-4 overflow-y-auto pb-8">
+            <section
+                ref={listRef}
+                className="flex min-h-0 w-full flex-1 flex-col gap-4 overflow-y-auto pb-8"
+            >
 
                 {loading ? (
 
@@ -197,15 +236,23 @@ export default function TreasureHuntListView() {
 
                         {activeTab === "ALL" ? (
                             <TreasureHuntList
-                                hunts={filteredHunts}
+                                hunts={hunts}
                             />
                         ) : (
                             <TreasureHuntAttemptList
-                                hunts={filteredAttempts}
+                                hunts={huntAttempts}
                             />
                         )}
 
                     </div>
+                )}
+
+                {!loading && !error && !isEmpty && (
+                    <Pagination
+                        currentPage={page}
+                        totalPages={totalPages}
+                        onPageChange={goToPage}
+                    />
                 )}
 
             </section>
