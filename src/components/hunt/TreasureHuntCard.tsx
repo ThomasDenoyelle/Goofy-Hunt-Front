@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import type { TreasureHunt } from "../../types/hunt";
 import ReviewModal from "../review/ReviewModal";
 import HuntRatingBadge from "./HuntRatingBadge";
+import HuntCreatedAt from "./HuntCreatedAt";
 
 interface HuntCardProps {
     hunt: TreasureHunt
@@ -19,6 +20,7 @@ export default function TreasureHuntCard({ hunt }: HuntCardProps) {
                     <div>
                         <h3>{hunt.title.toUpperCase() || "CHASSE"}</h3>
                         <p>De <span className="text-secondary">{hunt.createdBy.name}</span></p>
+                        <HuntCreatedAt createdAt={hunt.createdAt} />
                         <p>{hunt.description}</p>
                         <div className="flex flex-wrap gap-2 items-center mt-1">
                             <HuntRatingBadge hunt={hunt} />
