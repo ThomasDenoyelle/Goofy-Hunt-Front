@@ -1,101 +1,147 @@
-import {type ReactNode, useEffect, useState} from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { getUsers } from "../../services/userService";
-import {getTeams, getTeamsUserMemberOf, getTeamsUserOwnerOf} from "../../services/teamService";
+import { getUsersPage } from "../../services/userService";
+import {
+    getTeamsPage,
+    getTeamsUserMemberOf,
+    getTeamsUserOwnerOf,
+} from "../../services/teamService";
+import { paginateLocally } from "../../services/pagination";
 
 import type { User } from "../../types/user";
 import type { Team } from "../../types/team";
-import useSearchQuery from "../../hooks/useSearchQuery";
 import SearchField from "../../components/SearchField.tsx";
 import Loading from "../../components/Loading";
+import Pagination from "../../components/common/Pagination";
 import TeamList from "../../components/community/TeamList.tsx";
 import UserList from "../../components/community/UserList.tsx";
 import useAuthContext from "../../contexts/useAuthContext.ts";
-import {TeamCreateModal} from "../../components/community/TeamCreateModal.tsx";
-import {TeamJoinModal} from "../../components/community/TeamJoinModal.tsx";
+import { TeamCreateModal } from "../../components/community/TeamCreateModal.tsx";
+import { TeamJoinModal } from "../../components/community/TeamJoinModal.tsx";
 
 type CommunityTab = "users" | "teams";
 type TeamTab = "global" | "userTeams";
 
+const SEARCH_DEBOUNCE_MS = 300;
+
+const LOCAL_ITEMS_PER_PAGE = 30;
+
 export default function CommunityView() {
-    const [activeTab, setActiveTab] =
-        useState<CommunityTab>("teams");
+    const [activeTab, setActiveTab] = useState<CommunityTab>("teams");
     const [teamTab, setTeamTab] = useState<TeamTab>("global");
 
-    const { currentUser, token } = useAuthContext();
+    const { token } = useAuthContext();
 
     const [users, setUsers] = useState<User[]>([]);
     const [teams, setTeams] = useState<Team[]>([]);
 
-     const {searchQuery: userSearchQuery,setSearchQuery: setUserSearchQuery, filteredListFromQuery: filteredUserListFromQuery} = useSearchQuery<User>({
-        objectList: users,
-        getQuerySubject: (user) => `${user.firstname} ${user.lastname}`
-    });
-
-    const {searchQuery: teamSearchQuery,setSearchQuery: setTeamSearchQuery, filteredListFromQuery: filteredTeamListFromQuery} = useSearchQuery<Team>({
-        objectList: teams,
-        getQuerySubject: (team) => `${team.groupName}`
-    });
-
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
+    const [search, setSearch] = useState("");
+    const [debouncedSearch, setDebouncedSearch] = useState("");
+
+    const [page, setPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+    const listRef = useRef<HTMLElement>(null);
+
     useEffect(() => {
+        const timeout = setTimeout(() => {
+            setDebouncedSearch(search.trim());
+            setPage(1);
+        }, SEARCH_DEBOUNCE_MS);
+
+        return () => clearTimeout(timeout);
+    }, [search]);
+
+    useEffect(() => {
+        let cancelled = false;
+
         async function loadCommunity() {
             try {
                 setLoading(true);
                 setError(null);
-                if (activeTab == "users") {
-                    const userData = await getUsers();
-                    setUsers(userData);
+
+                if (activeTab === "users") {
+                    const result = await getUsersPage(page, debouncedSearch);
+
+                    if (cancelled) return;
+
+                    setUsers(result.items);
+                    setTeams([]);
+                    setTotalPages(result.totalPages);
+                } else if (teamTab === "global") {
+                    const result = await getTeamsPage(page, debouncedSearch);
+
+                    if (cancelled) return;
+
+                    setTeams(result.items);
+                    setUsers([]);
+                    setTotalPages(result.totalPages);
                 } else {
-                    if (teamTab == "global") {
-                        const teamData = await getTeams();
-                        setTeams(teamData);
-                    } else {
-                        if (!token) {return;}
-                        const teamMemberOfData = await getTeamsUserMemberOf(token);
-                        const teamOwnerOfData = await getTeamsUserOwnerOf(token);
-                        setTeams([...teamOwnerOfData,...teamMemberOfData]);
+                    if (!token) {
+                        setTeams([]);
+                        setTotalPages(1);
+                        return;
                     }
+
+                    const [ownerOf, memberOf] = await Promise.all([
+                        getTeamsUserOwnerOf(token),
+                        getTeamsUserMemberOf(token),
+                    ]);
+
+                    if (cancelled) return;
+
+                    const query = debouncedSearch.toLowerCase();
+                    const myTeams = [...ownerOf, ...memberOf].filter((team) =>
+                        team.groupName.toLowerCase().includes(query)
+                    );
+
+                    const result = paginateLocally(myTeams, page, LOCAL_ITEMS_PER_PAGE);
+
+                    setTeams(result.items);
+                    setUsers([]);
+                    setTotalPages(result.totalPages);
                 }
             } catch (error) {
+                if (cancelled) return;
+
                 console.error(error);
                 setError("Impossible de charger la communauté.");
             } finally {
-                setLoading(false);
+                if (!cancelled) {
+                    setLoading(false);
+                }
             }
         }
 
         loadCommunity();
-    }, [activeTab,teamTab]);
+
+        return () => {
+            cancelled = true;
+        };
+    }, [activeTab, teamTab, page, debouncedSearch, token]);
+
+    const isEmpty =
+        activeTab === "users" ? users.length === 0 : teams.length === 0;
 
     function changeTab(tab: CommunityTab) {
         setActiveTab(tab);
+        setPage(1);
     }
 
-    const getContent : () => ReactNode = () => {
-        if (loading) {
-            return (
-                <Loading text="Chargement de users et teams..." />
-            )
-        } else if (error) {
-            return (
-                <div className="alert alert-error">
-                    <i className="fa-solid fa-circle-exclamation"></i>
-                    <span>{error}</span>
-                </div>
-            );
-        } else if (activeTab === "users") {
-            return <UserList users={filteredUserListFromQuery} />
-        } else if (activeTab === "teams") {
-            return <TeamList teams={filteredTeamListFromQuery} />
-        }
-        return;
+    function changeTeamTab(tab: TeamTab) {
+        setTeamTab(tab);
+        setPage(1);
+    }
+
+    function goToPage(newPage: number) {
+        setPage(Math.min(Math.max(newPage, 1), totalPages));
+        listRef.current?.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     return (
-        <main className="min-h-screen px-4 pt-4 pb-24 flex flex-col gap-3 flex-1 overflow-hidden">
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden px-4 pt-4">
             {/* Tabs */}
             <div className="flex gap-1 w-full rounded-xl bg-grey-custom shrink-0">
                 <button
@@ -127,8 +173,22 @@ export default function CommunityView() {
             { activeTab === "teams" &&
                 <div className="flex flex-row max-[340px]:flex-col items-center gap-2 shrink-0">
                     <div className="tabs tabs-box p-1.5">
-                        <input type="radio" name="team_tabs" className="tab" aria-label="Toutes les teams" onClick={() => setTeamTab("global")} defaultChecked/>
-                        <input type="radio" name="team_tabs" className="tab" aria-label="Mes teams" onClick={() => setTeamTab("userTeams")} checked={teamTab === "userTeams"}/>
+                        <input
+                            type="radio"
+                            name="team_tabs"
+                            className="tab"
+                            aria-label="Toutes les teams"
+                            checked={teamTab === "global"}
+                            onChange={() => changeTeamTab("global")}
+                        />
+                        <input
+                            type="radio"
+                            name="team_tabs"
+                            className="tab"
+                            aria-label="Mes teams"
+                            checked={teamTab === "userTeams"}
+                            onChange={() => changeTeamTab("userTeams")}
+                        />
                     </div>
                     <div className="flex flex-1 flex-row justify-center items-center">
                         {teamTab === "global" ?
@@ -149,16 +209,34 @@ export default function CommunityView() {
             }
 
             {/* Recherche */}
-            {
-                activeTab === "users" ?
-                    <SearchField searchQuery={userSearchQuery} setSearchQuery={setUserSearchQuery} />
-                    :
-                    <SearchField searchQuery={teamSearchQuery} setSearchQuery={setTeamSearchQuery} />
-            }
+            <SearchField searchQuery={search} setSearchQuery={setSearch} />
 
-            {/* Contenu */}
-                {getContent()}
+            {/* Liste */}
+            <section
+                ref={listRef}
+                className="flex min-h-0 w-full flex-1 flex-col gap-3 overflow-y-auto pb-8"
+            >
+                {loading ? (
+                    <Loading text={activeTab === "users" ? "Chargement des utilisateurs" : "Chargement des teams"} />
+                ) : error ? (
+                    <div className="alert alert-error">
+                        <i className="fa-solid fa-circle-exclamation"></i>
+                        <span>{error}</span>
+                    </div>
+                ) : activeTab === "users" ? (
+                    <UserList users={users} />
+                ) : (
+                    <TeamList teams={teams} />
+                )}
 
-        </main>
+                {!loading && !error && !isEmpty && (
+                    <Pagination
+                        currentPage={page}
+                        totalPages={totalPages}
+                        onPageChange={goToPage}
+                    />
+                )}
+            </section>
+        </div>
     );
 }
