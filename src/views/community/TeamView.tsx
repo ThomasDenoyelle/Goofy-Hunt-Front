@@ -63,11 +63,11 @@ export default function TeamView() {
             )
         } else if (team?.players.filter((user) => user.id == currentUser.id)) {
             return (
-                <div className="flex flex-row justify-evenly items-center">
+                <div className="flex flex-row justify-start  mr-4 items-center">
                     <button className="btn btn-error" onClick={()=> {
                         const dialog = document.getElementById("team_leave_modal") as HTMLDialogElement;
                         dialog.showModal();
-                    }}>Supprimer</button>
+                    }}>Quitter</button>
                     <TeamLeaveModal dialogId="team_leave_modal" groupId={team.id.toString()}/>
                 </div>
             )
