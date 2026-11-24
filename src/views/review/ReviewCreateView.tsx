@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useRoute } from "wouter";
 
 import ReviewForm from "../../components/review/ReviewForm";
-import { getHunt } from "../../services/treasureHuntService";
+import { getHunt, getHuntAttempts } from "../../services/treasureHuntService";
+import useAuthContext from "../../contexts/useAuthContext";
 import type { TreasureHunt } from "../../types/hunt";
 
 export default function ReviewCreateView() {
@@ -14,6 +15,10 @@ export default function ReviewCreateView() {
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState<string | null>(null);
     const [isSubmitted, setIsSubmitted] = useState(false);
+    const [hasCompleted, setHasCompleted] = useState(false);
+
+    const { token, currentUser } = useAuthContext();
+    const currentUserId = currentUser?.id;
 
     useEffect(() => {
         if (!huntId) {
@@ -25,6 +30,18 @@ export default function ReviewCreateView() {
         async function loadHunt() {
             try {
                 setHunt(await getHunt(huntId));
+
+                if (token && currentUserId !== undefined) {
+                    const attempts = await getHuntAttempts(
+                        currentUserId,
+                        huntId,
+                        token
+                    );
+
+                    setHasCompleted(
+                        attempts.some((attempt) => attempt.status === "COMPLETED")
+                    );
+                }
             } catch (error) {
                 console.error(error);
                 setLoadError("Impossible de charger la chasse.");
@@ -34,7 +51,7 @@ export default function ReviewCreateView() {
         }
 
         loadHunt();
-    }, [huntId]);
+    }, [huntId, token, currentUserId]);
 
     function handleSuccess() {
         setIsSubmitted(true);
@@ -60,6 +77,25 @@ export default function ReviewCreateView() {
 
                 <Link href="/hunts" className="btn btn-secondary rounded-full font-black">
                     Retour aux chasses
+                </Link>
+            </main>
+        );
+    }
+
+    if (!hasCompleted && !isSubmitted) {
+        return (
+            <main className="flex min-h-full w-full flex-col items-center justify-center gap-4 p-5 text-center">
+                <i className="fa-solid fa-lock text-4xl text-secondary" />
+
+                <p className="font-bold">
+                    Vous devez terminer cette chasse avant de pouvoir laisser un avis.
+                </p>
+
+                <Link
+                    href={`/hunts/${huntId}`}
+                    className="btn btn-secondary rounded-full font-black"
+                >
+                    Retour à la chasse
                 </Link>
             </main>
         );
