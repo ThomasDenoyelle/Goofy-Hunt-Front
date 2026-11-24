@@ -1,5 +1,6 @@
 import { Link } from "wouter";
 import type { TreasureHuntAttempt } from "../../types/hunt";
+import HuntRatingBadge from "./HuntRatingBadge";
 
 interface HuntCardProps {
     huntAttempt: TreasureHuntAttempt;
@@ -39,10 +40,14 @@ export default function TreasureHuntAttemptCard({ huntAttempt }: HuntCardProps) 
                             {huntAttempt.treasureHunt.description}
                         </p>
 
-                        <p className="flex items-center gap-3">
-                            <i className="fa-solid fa-puzzle-piece text-secondary"></i>
-                            {riddlesCount} énigmes
-                        </p>
+                        <div className="flex flex-wrap items-center gap-3">
+                            <HuntRatingBadge hunt={huntAttempt.treasureHunt} />
+
+                            <p className="flex items-center gap-3">
+                                <i className="fa-solid fa-puzzle-piece text-secondary"></i>
+                                {riddlesCount} énigmes
+                            </p>
+                        </div>
 
                         {huntAttempt.status === "COMPLETED" ? (
                             <p className="font-semibold text-secondary">
