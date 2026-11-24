@@ -2,7 +2,7 @@ import type { User } from "./user";
 
 export interface Team {
     id: number;
-    name: string;
+    groupName: string;
     owner: User
-    teamates: User[];
+    players: User[];
 }
