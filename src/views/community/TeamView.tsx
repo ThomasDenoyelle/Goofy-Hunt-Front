@@ -75,6 +75,7 @@ export default function TeamView() {
             </div>
 
             <div className="mx-auto flex w-full flex-col gap-8 px-4 pb-8">
+                {team.owner.id == currentUser.id && <h1>{code}</h1>}
                 <section className="flex flex-col gap-3">
                     <h2 className="text-lg font-extrabold">
                         Propriétaire
