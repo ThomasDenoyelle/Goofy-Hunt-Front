@@ -1,6 +1,7 @@
 import { Link } from "wouter";
 import type { TreasureHunt } from "../../types/hunt";
 import ReviewModal from "../review/ReviewModal";
+import HuntRatingBadge from "./HuntRatingBadge";
 
 interface HuntCardProps {
     hunt: TreasureHunt
@@ -14,17 +15,18 @@ export default function TreasureHuntCard({ hunt }: HuntCardProps) {
                     <div>
                         <i className="fas fa-map-location-dot p-2 bg-primary rounded-xl text-white"></i>
                     </div>
-                    
-                    <div> 
+
+                    <div>
                         <h3>{hunt.title.toUpperCase() || "CHASSE"}</h3>
                         <p>De <span className="text-secondary">{hunt.createdBy.name}</span></p>
                         <p>{hunt.description}</p>
-                        <div className="flex gap-3 items-center mt-1">
+                        <div className="flex flex-wrap gap-2 items-center mt-1">
+                            <HuntRatingBadge hunt={hunt} />
                             <span className="flex gap-1 items-center badge badge-success hover:bg-success/50 border-0 transition-all duration-300 text-neutral">
                                 <i className="fa-solid fa-puzzle-piece text-success-content"></i>
                                 {hunt.riddles.length || 0} énigmes
                             </span>
-                            <button 
+                            <button
                                 className="flex gap-1 items-center badge badge-info hover:bg-info/50 border-0 transition-all duration-300 text-neutral"
                                 onClick={() => {
                                     (document.getElementById(`reviews_modal_${hunt.id}`) as HTMLDialogElement).showModal();
@@ -36,7 +38,7 @@ export default function TreasureHuntCard({ hunt }: HuntCardProps) {
                         </div>
                     </div>
                 </div>
-                
+
                 <div className="card-actions justify-end">
                     <Link href={`/hunts/${hunt.id}`}>
                         <i className="fa-solid fa-arrow-right"></i>
