@@ -1,6 +1,7 @@
 import {useState} from "react";
 import useAuthContext from "../../contexts/useAuthContext.ts";
 import {useLocation} from "wouter";
+import {joinTeam} from "../../services/teamService.ts";
 
 export function TeamJoinModal({dialogId} : {dialogId: string}) {
     const [code, setCode] = useState("")
@@ -10,8 +11,8 @@ export function TeamJoinModal({dialogId} : {dialogId: string}) {
     const handleJoin = async (e : Event) => {
         e.preventDefault();
         if (!code || !token) return;
-        //const teamData = await joinTeam(code, token);
-        // setLocation("/teams/" + teamData.id);
+        const teamData = await joinTeam(code, token);
+        setLocation("/teams/" + teamData.id);
     }
 
     return (
