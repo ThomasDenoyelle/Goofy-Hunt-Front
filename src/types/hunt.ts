@@ -1,15 +1,20 @@
 import type { Review } from "./review";
 import type { AnyRiddle, RiddleAttempt } from "./riddle";
 import type { Team } from "./team";
+import type { User } from "./user";
 
 export type HuntStatus = "IN_PROGRESS" | "PAUSED" | "COMPLETED"
+
+export type AttemptPlayer = Pick<User, "id" | "firstname" | "lastname"> &
+    Partial<Pick<User, "avatarName">>;
 
 export interface TreasureHuntAttempt {
     id: number;
     totalTime?: number | null;
     startedAt: string;
-    completedAt?: number | null;
+    completedAt?: string | null;
     status: HuntStatus;
+    player?: AttemptPlayer;
     treasureHunt: TreasureHunt;
     riddleAttempts?: RiddleAttempt[];
 }

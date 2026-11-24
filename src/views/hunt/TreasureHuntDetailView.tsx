@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation, useRoute } from "wouter";
 
-import { getHunt, getHuntAttempts } from "../../services/treasureHuntService";
+import { getHunt, getHuntAttempts, getHuntRanking } from "../../services/treasureHuntService";
 
 import type { TreasureHunt, TreasureHuntAttempt } from "../../types/hunt";
 import { deleteReview } from "../../services/reviewService";
@@ -9,6 +9,7 @@ import ReviewList from "../../components/review/ReviewList";
 import ReviewFormModal from "../../components/review/ReviewFormModal";
 import DeleteReviewModal from "../../components/review/DeleteReviewModal";
 import JoinHuntModal from "../../components/hunt/JoinHuntModal";
+import HuntRankingModal from "../../components/hunt/HuntRankingModal";
 import {
     createTreasureHuntAttempt,
     resumeTreasureHuntAttempt,
@@ -30,6 +31,11 @@ export default function TreasureHuntDetailView() {
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [isDeletingReview, setIsDeletingReview] = useState(false);
     const [deleteError, setDeleteError] = useState<string | null>(null);
+
+    const [isRankingModalOpen, setIsRankingModalOpen] = useState(false);
+    const [ranking, setRanking] = useState<TreasureHuntAttempt[]>([]);
+    const [isRankingLoading, setIsRankingLoading] = useState(false);
+    const [rankingError, setRankingError] = useState<string | null>(null);
 
     const [isCreatingAttempt, setIsCreatingAttempt] = useState(false);
     const [attemptError, setAttemptError] = useState<string | null>(null);
@@ -95,6 +101,22 @@ export default function TreasureHuntDetailView() {
 
         loadHunt();
     }, [currentUserId, huntId, token]);
+
+    async function handleOpenRanking() {
+        setIsRankingModalOpen(true);
+
+        try {
+            setIsRankingLoading(true);
+            setRankingError(null);
+
+            setRanking(await getHuntRanking(huntId, token ?? undefined));
+        } catch (error) {
+            console.error(error);
+            setRankingError("Impossible de charger le classement.");
+        } finally {
+            setIsRankingLoading(false);
+        }
+    }
 
     async function handleParticipate() {
         if (hasCompletedAttempt) return;
@@ -308,6 +330,16 @@ export default function TreasureHuntDetailView() {
                 </div>
             </section>
 
+            {/* Classement */}
+            <button
+                type="button"
+                className="btn btn-sm mb-3 h-10 w-full rounded-[28px] border-[3px] border-black bg-orange-custom text-[13px] font-black text-cream-custom hover:bg-orange-custom"
+                onClick={handleOpenRanking}
+            >
+                <i className="fa-solid fa-trophy" />
+                VOIR LE CLASSEMENT
+            </button>
+
             {hasCompletedAttempt || hasReviewed ? (
                 <button
                     type="button"
@@ -333,6 +365,17 @@ export default function TreasureHuntDetailView() {
 
             {attemptError && (
                 <p className="text-error text-sm font-bold">{attemptError}</p>
+            )}
+
+            {isRankingModalOpen && (
+                <HuntRankingModal
+                    huntTitle={hunt.title}
+                    attempts={ranking}
+                    isLoading={isRankingLoading}
+                    error={rankingError}
+                    currentUserId={currentUserId}
+                    onClose={() => setIsRankingModalOpen(false)}
+                />
             )}
 
             {isReviewModalOpen && (
