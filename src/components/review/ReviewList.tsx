@@ -1,32 +1,72 @@
+import { useRef, useState } from "react";
+
+import type { TreasureHunt } from "../../types/hunt";
 import type { Review } from "../../types/review";
+import Pagination from "../common/Pagination";
 import ReviewCard from "./ReviewCard";
 
+const REVIEWS_PER_PAGE = 10;
+
+function sortByNewest(reviews: Review[]): Review[] {
+    return [...reviews].sort((a, b) => {
+        if (a.reviewDate && b.reviewDate) {
+            return new Date(b.reviewDate).getTime() - new Date(a.reviewDate).getTime();
+        }
+
+        return b.id - a.id;
+    });
+}
+
 interface HuntReviewListProps {
-    reviews: Review[];
+    hunt: TreasureHunt;
+    currentUserId?: number;
+    onEditReview?: () => void;
+    onDeleteReview?: () => void;
 }
 
 export default function ReviewList({
-    reviews,
+    hunt,
+    currentUserId,
+    onEditReview,
+    onDeleteReview,
 }: HuntReviewListProps) {
+    const sectionRef = useRef<HTMLElement>(null);
+    const [page, setPage] = useState(1);
+
+    const sortedReviews = sortByNewest(hunt.reviews);
+
+    const totalPages = Math.max(1, Math.ceil(sortedReviews.length / REVIEWS_PER_PAGE));
+    const currentPage = Math.min(page, totalPages);
+
+    const paginatedReviews = sortedReviews.slice(
+        (currentPage - 1) * REVIEWS_PER_PAGE,
+        currentPage * REVIEWS_PER_PAGE
+    );
+
+    function goToPage(newPage: number) {
+        setPage(Math.min(Math.max(newPage, 1), totalPages));
+        sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
     return (
-        <section className="mt-9 w-full">
+        <section ref={sectionRef} className="w-full">
 
             {/* HEADER */}
             <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-2xl font-bold">
-                    Avis
+                    Avis pour « { hunt.title } »
                 </h2>
 
                 <span className="text-sm text-base-content/60">
                     <span className="font-semibold text-primary">
-                        {reviews.length}
+                        {hunt.reviews.length}
                     </span>{" "}
                     avis
                 </span>
             </div>
 
             {/* REVIEWS */}
-            {reviews.length === 0 ? (
+            {hunt.reviews.length === 0 ? (
                 <div className="rounded-xl bg-base-200 p-5 text-center">
                     <i className="fa-regular fa-comment-dots mb-2 text-3xl text-primary"></i>
 
@@ -36,24 +76,27 @@ export default function ReviewList({
                 </div>
             ) : (
                 <div className="w-full">
-                    {reviews.map((review, index) => (
+                    {paginatedReviews.map((review, index) => (
                         <ReviewCard
-                            key={`${review.reviewer.id}-${index}`}
+                            key={review.id ?? `${review.reviewer.id}-${index}`}
                             review={review}
+                            isOwner={
+                                currentUserId !== undefined &&
+                                review.reviewer.id === currentUserId
+                            }
+                            onEdit={onEditReview}
+                            onDelete={onDeleteReview}
                         />
                     ))}
                 </div>
             )}
 
-            {/* BUTTON */}
-            {reviews.length > 0 && (
-                <button
-                    type="button"
-                    className="btn btn-outline btn-primary mt-5 w-full"
-                >
-                    Voir tous les avis
-                </button>
-            )}
+            {/* PAGINATION */}
+            <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={goToPage}
+            />
 
         </section>
     );

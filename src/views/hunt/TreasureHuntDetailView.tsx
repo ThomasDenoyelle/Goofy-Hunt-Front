@@ -4,11 +4,15 @@ import { useLocation, useRoute } from "wouter";
 import { getHunt, getHuntAttempts } from "../../services/treasureHuntService";
 
 import type { TreasureHunt, TreasureHuntAttempt } from "../../types/hunt";
-import type { Review } from "../../types/review";
-import { getHuntReviews } from "../../services/reviewService";
+import { deleteReview } from "../../services/reviewService";
 import ReviewList from "../../components/review/ReviewList";
+import ReviewFormModal from "../../components/review/ReviewFormModal";
+import DeleteReviewModal from "../../components/review/DeleteReviewModal";
 import JoinHuntModal from "../../components/hunt/JoinHuntModal";
-import { createTreasureHuntAttempt, resumeTreasureHuntAttempt } from "../../services/treasureHuntAttemptService";
+import {
+    createTreasureHuntAttempt,
+    resumeTreasureHuntAttempt,
+} from "../../services/treasureHuntAttemptService";
 import useAuthContext from "../../contexts/useAuthContext";
 import Loading from "../../components/Loading";
 
@@ -21,9 +25,11 @@ export default function TreasureHuntDetailView() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    const [reviews, setReviews] = useState<Review[]>([]);
-
     const [isRoomModalOpen, setIsRoomModalOpen] = useState(false);
+    const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [isDeletingReview, setIsDeletingReview] = useState(false);
+    const [deleteError, setDeleteError] = useState<string | null>(null);
 
     const [isCreatingAttempt, setIsCreatingAttempt] = useState(false);
     const [attemptError, setAttemptError] = useState<string | null>(null);
@@ -87,17 +93,6 @@ export default function TreasureHuntDetailView() {
             }
         }
 
-        async function loadReviews() {
-            try {
-                const reviewsData = await getHuntReviews(huntId);
-                setReviews(reviewsData);
-            } catch (error) {
-                console.error(error);
-            }
-        }
-
-        loadReviews();
-
         loadHunt();
     }, [currentUserId, huntId, token]);
 
@@ -130,6 +125,52 @@ export default function TreasureHuntDetailView() {
         }
     }
 
+    async function handleReviewCreated() {
+        setIsReviewModalOpen(false);
+
+        try {
+            const huntData = await getHunt(huntId);
+            setHunt(huntData);
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    function closeDeleteModal() {
+        setIsDeleteModalOpen(false);
+        setDeleteError(null);
+    }
+
+    async function handleDeleteReview() {
+        if (!userReview || !token) {
+            return;
+        }
+
+        try {
+            setIsDeletingReview(true);
+            setDeleteError(null);
+
+            await deleteReview(userReview.id, token);
+        } catch (error) {
+            console.error(error);
+            setDeleteError(
+                "Impossible de supprimer votre avis. Veuillez réessayer."
+            );
+            setIsDeletingReview(false);
+            return;
+        }
+
+        setIsDeletingReview(false);
+        setIsDeleteModalOpen(false);
+
+        try {
+            const huntData = await getHunt(huntId);
+            setHunt(huntData);
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
     async function handlePlaySolo() {
         if (!token) {
             setAttemptError("Vous devez être connecté pour participer.");
@@ -140,15 +181,12 @@ export default function TreasureHuntDetailView() {
             setIsCreatingAttempt(true);
             setAttemptError(null);
 
-            const attempt = await createTreasureHuntAttempt(huntId,token);
-            console.log("Tentative créée :", attempt);
+            const attempt = await createTreasureHuntAttempt(huntId, token);
 
             setIsRoomModalOpen(false);
             setLocation(`/hunts/${huntId}/gameplay/${attempt.id}`);
-
         } catch (error) {
             console.error(error);
-
             setAttemptError(
                 "Impossible de démarrer la partie. Veuillez réessayer."
             );
@@ -156,6 +194,11 @@ export default function TreasureHuntDetailView() {
             setIsCreatingAttempt(false);
         }
     }
+
+    const userReview = hunt?.reviews?.find(
+        (review) => review.reviewer?.id === currentUser?.id
+    );
+    const hasReviewed = userReview !== undefined;
 
     if (loading) {
         return (
@@ -167,15 +210,10 @@ export default function TreasureHuntDetailView() {
         return (
             <main className="min-h-screen flex flex-col items-center justify-center text-center px-6 gap-4">
                 <i className="fa-solid fa-circle-exclamation text-4xl text-secondary"></i>
-
-                <h1 className="text-2xl font-black">
-                    Oups !
-                </h1>
-
+                <h1 className="text-2xl font-black">Oups !</h1>
                 <p className="text-sm font-medium">
                     {error ?? "Chasse introuvable."}
                 </p>
-
                 <button
                     type="button"
                     className="btn btn-secondary rounded-full font-black"
@@ -188,8 +226,7 @@ export default function TreasureHuntDetailView() {
     }
 
     return (
-        <main className="w-full px-[18px] py-[18px] text-black">
-
+        <main className="min-h-0 w-full flex-1 overflow-y-auto px-[18px] py-[18px] text-black">
             {/* Retour */}
             <button
                 type="button"
@@ -200,19 +237,29 @@ export default function TreasureHuntDetailView() {
                 Retour
             </button>
 
-            <h1 className="text-5xl mb-5">
-                {hunt.title}
-            </h1>
+            <h1 className="text-5xl mb-5">{hunt.title}</h1>
 
-            <p className="text-base-content">
-                {hunt.description}
-            </p>
+            <p className="text-base-content">{hunt.description}</p>
 
             <button
                 type="button"
-                className="btn w-full min-h-[58px] my-5 border-3 border-black rounded-full
-                    bg-secondary text-primary-content text-xl shadow-[0_4px_0_#000] 
-                    transition-all duration-100 active:translate-y-[3px] active:shadow-[0_1px_0_#000]"
+                className="
+                    btn
+                    w-full
+                    min-h-[58px]
+                    my-[18px]
+                    border-[3px]
+                    border-black
+                    rounded-[30px]
+                    bg-secondary
+                    text-primary-content
+                    text-[20px]
+                    shadow-[0_4px_0_#000]
+                    transition-all
+                    duration-100
+                    active:translate-y-[3px]
+                    active:shadow-[0_1px_0_#000]
+                "
                 onClick={handleParticipate}
                 disabled={hasCompletedAttempt || isResuming}
             >
@@ -227,59 +274,87 @@ export default function TreasureHuntDetailView() {
                     "REPRENDRE"
                 ) : (
                     "DÉMARRER"
-    )}
+                )}
             </button>
 
             {/* Informations */}
             <section className="grid grid-cols-2 gap-2.5 my-5">
-
-                <div className="card bg-base-100 border-3 border-black rounded-2xl">
+                <div className="card bg-base-100 border-[3px] border-black rounded-[18px]">
                     <div className="card-body p-3.5 flex-row items-center gap-2.5">
-
                         <i className="fa-solid fa-list-check text-xl text-secondary"></i>
-
                         <div className="flex flex-col">
                             <strong className="text-xl font-black">
                                 {hunt.riddles?.length ?? 0}
                             </strong>
-
-                            <span className="text-xs font-bold">
+                            <span className="text-[11px] font-bold">
                                 Énigmes
                             </span>
                         </div>
-
                     </div>
                 </div>
 
-                <div className="card bg-base-100 border-3 border-black rounded-2xl">
+                <div className="card bg-base-100 border-[3px] border-black rounded-[18px]">
                     <div className="card-body p-3.5 flex-row items-center gap-2.5">
-
                         <i className="fa-solid fa-users text-xl text-secondary"></i>
-
                         <div className="flex flex-col">
                             <strong className="text-xl font-black">
                                 {hunt.treasureHuntAttempts?.length ?? 0}
                             </strong>
-
-                            <span className="text-xs font-bold">
+                            <span className="text-[11px] font-bold">
                                 Participations
                             </span>
                         </div>
-
                     </div>
                 </div>
-
             </section>
 
-            <ReviewList reviews={reviews} />
-
-            {attemptError && (
-                <p className="text-error text-sm font-bold">
-                    {attemptError}
+            {hasCompletedAttempt || hasReviewed ? (
+                <button
+                    type="button"
+                    className="btn mb-4 min-h-12 w-full rounded-[28px] border-[3px] border-black bg-cream-custom text-[13px] font-black text-orange-custom hover:bg-cream-custom"
+                    onClick={() => setIsReviewModalOpen(true)}
+                >
+                    <i className="fa-solid fa-pen-nib" />
+                    {hasReviewed ? "MODIFIER L'AVIS" : "ÉCRIRE UN AVIS"}
+                </button>
+            ) : (
+                <p className="mb-4 flex items-center justify-center gap-2 text-center text-sm font-bold text-black/60">
+                    <i className="fa-solid fa-lock" />
+                    Terminez la chasse pour pouvoir laisser un avis.
                 </p>
             )}
 
-            {!existingAttempt && !hasCompletedAttempt && isRoomModalOpen && (
+            <ReviewList
+                hunt={hunt}
+                currentUserId={currentUser?.id}
+                onEditReview={() => setIsReviewModalOpen(true)}
+                onDeleteReview={() => setIsDeleteModalOpen(true)}
+            />
+
+            {attemptError && (
+                <p className="text-error text-sm font-bold">{attemptError}</p>
+            )}
+
+            {isReviewModalOpen && (
+                <ReviewFormModal
+                    huntId={huntId}
+                    huntTitle={hunt.title}
+                    review={userReview}
+                    onClose={() => setIsReviewModalOpen(false)}
+                    onCreated={handleReviewCreated}
+                />
+            )}
+
+            {isDeleteModalOpen && (
+                <DeleteReviewModal
+                    isLoading={isDeletingReview}
+                    error={deleteError}
+                    onConfirm={handleDeleteReview}
+                    onCancel={closeDeleteModal}
+                />
+            )}
+
+            {!existingAttempt && isRoomModalOpen && (
                 <JoinHuntModal
                     huntId={huntId}
                     onClose={() => setIsRoomModalOpen(false)}
@@ -287,8 +362,6 @@ export default function TreasureHuntDetailView() {
                     isLoading={isCreatingAttempt}
                 />
             )}
-
-
         </main>
     );
 }

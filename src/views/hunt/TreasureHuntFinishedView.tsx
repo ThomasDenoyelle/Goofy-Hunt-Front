@@ -113,10 +113,10 @@ export default function TreasureHuntFinishedView() {
 
                 <div className="mx-auto flex w-full max-w-xs flex-col gap-3">
                     <Link
-                        href={`/hunts/${huntId}/reviews`}
+                        href={`/hunts/${huntId}/reviews/new`}
                         className="btn min-h-12 rounded-[28px] border-[3px] border-black bg-orange-custom text-[13px] font-black text-cream-custom no-underline hover:bg-orange-custom"
                     >
-                        VOIR LES AVIS
+                        DONNER MON AVIS
                     </Link>
 
                     <Link
