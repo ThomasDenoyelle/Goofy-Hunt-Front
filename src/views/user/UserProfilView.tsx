@@ -4,6 +4,9 @@ import type { User } from "../../types/user";
 import { getPublicAvatarUrl, getUser } from "../../services/userService";
 import useAuthContext from "../../contexts/useAuthContext";
 import Loading from "../../components/Loading";
+import ProfileHero from "../../components/user/ProfileHero";
+import ProfileInfoCard from "../../components/user/ProfileInfoCard";
+import { PRIMARY_BUTTON } from "../../components/common/buttonStyles";
 
 export default function UserProfilView() {
     const [, setLocation] = useLocation();
@@ -73,7 +76,7 @@ export default function UserProfilView() {
 
                 <button
                     type="button"
-                    className="btn btn-secondary rounded-full font-black"
+                    className={`${PRIMARY_BUTTON} max-w-xs`}
                     onClick={() => setLocation("/community")}
                 >
                     Retour à la communauté
@@ -83,66 +86,33 @@ export default function UserProfilView() {
     }
 
     return (
-        <div className="grow flex flex-col">
-            <div className="w-full bg-base-200 border-b border-base-300 py-8 px-4 sm:px-8 shadow-sm">
-                <h1 className="text-3xl font-extrabold tracking-tight text-base-content text-center uppercase">
-                    Profil de {user.firstname} {user.lastname}
-                </h1>
+        <main className="min-h-0 w-full flex-1 overflow-y-auto px-[18px] py-[18px] text-black">
+            <div className="mx-auto flex w-full max-w-md flex-col gap-5">
+                <button
+                    type="button"
+                    className="btn btn-ghost btn-sm self-start px-0 gap-2 font-extrabold"
+                    onClick={() => window.history.back()}
+                >
+                    <i className="fa-solid fa-arrow-left"></i>
+                    Retour
+                </button>
+
+                <h1 className="-mt-2 text-5xl">Profil</h1>
+
+                <ProfileHero
+                    avatarUrl={avatarUrl}
+                    firstname={user.firstname}
+                    lastname={user.lastname}
+                />
+
+                <ProfileInfoCard
+                    items={[
+                        { icon: "fa-user", label: "Prénom", value: user.firstname },
+                        { icon: "fa-id-card", label: "Nom", value: user.lastname },
+                        { icon: "fa-envelope", label: "Email", value: user.email },
+                    ]}
+                />
             </div>
-
-            <div className="overflow-y-auto">
-                <div className="hero mt-3.5">
-                    <div className="hero-content flex-col lg:flex-row-reverse gap-6 sm:gap-12 w-full max-w-5xl px-4 lg:py-16 py-4">
-                        
-                        <div className="flex justify-center items-center">
-                            <div className="relative">
-                                <div className="avatar">
-                                    <div className="w-56 sm:w-72 aspect-square rounded-full shadow-lg overflow-hidden ring-2 ring-primary ring-offset-2 ring-offset-base-100">
-                                        <img
-                                            className="w-full h-full object-cover"
-                                            alt={`Avatar de ${user.firstname}`}
-                                            src={avatarUrl}
-                                        />
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="w-full max-w-xl bg-base-100 border-2 border-base-300 rounded-2xl p-6 sm:p-8 shadow-sm space-y-4 gap-2 flex flex-col">
-                            <div>
-                                <label className="block text-lg font-bold text-secondary mb-1">Prénom</label>
-                                <input
-                                    type="text"
-                                    value={user.firstname}
-                                    disabled
-                                    className="w-full bg-base-200 border-2 border-secondary/60 rounded-xl px-4 py-2.5 text-base-content placeholder-base-content/50 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition"
-                                />
-                            </div>
-
-                            <div>
-                                <label className="block text-lg font-bold text-secondary mb-1">Nom</label>
-                                <input
-                                    type="text"
-                                    value={user.lastname}
-                                    disabled
-                                    className="w-full bg-base-200 border-2 border-secondary/60 rounded-xl px-4 py-2.5 text-base-content placeholder-base-content/50 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition"
-                                />
-                            </div>
-
-                            <div>
-                                <label className="block text-lg font-bold text-secondary mb-1">Email</label>
-                                <input
-                                    type="email"
-                                    value={user.email}
-                                    disabled
-                                    className="w-full bg-base-200 border-2 border-secondary/60 rounded-xl px-4 py-2.5 text-base-content placeholder-base-content/50 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition"
-                                />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
+        </main>
     )
 }
