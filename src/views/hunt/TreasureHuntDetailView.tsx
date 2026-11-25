@@ -193,7 +193,7 @@ export default function TreasureHuntDetailView() {
         }
     }
 
-    async function handlePlaySolo() {
+    async function startAttempt(playerGroupId?: number) {
         if (!token) {
             setAttemptError("Vous devez être connecté pour participer.");
             return;
@@ -203,7 +203,11 @@ export default function TreasureHuntDetailView() {
             setIsCreatingAttempt(true);
             setAttemptError(null);
 
-            const attempt = await createTreasureHuntAttempt(huntId, token);
+            const attempt = await createTreasureHuntAttempt(
+                huntId,
+                token,
+                playerGroupId
+            );
 
             setIsRoomModalOpen(false);
             setLocation(`/hunts/${huntId}/gameplay/${attempt.id}`);
@@ -215,6 +219,14 @@ export default function TreasureHuntDetailView() {
         } finally {
             setIsCreatingAttempt(false);
         }
+    }
+
+    function handlePlaySolo() {
+        return startAttempt();
+    }
+
+    function handlePlayWithTeam(teamId: number) {
+        return startAttempt(teamId);
     }
 
     const userReview = hunt?.reviews?.find(
@@ -402,6 +414,7 @@ export default function TreasureHuntDetailView() {
                     huntId={huntId}
                     onClose={() => setIsRoomModalOpen(false)}
                     onPlaySolo={handlePlaySolo}
+                    onPlayWithTeam={handlePlayWithTeam}
                     isLoading={isCreatingAttempt}
                 />
             )}

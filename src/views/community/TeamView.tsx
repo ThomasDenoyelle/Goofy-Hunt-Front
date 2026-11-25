@@ -8,6 +8,9 @@ import UserCard from "../../components/community/UserCard.tsx";
 import UserList from "../../components/community/UserList.tsx";
 import {TeamDeleteModal} from "../../components/community/TeamDeleteModal.tsx";
 import {TeamLeaveModal} from "../../components/community/TeamLeaveModal.tsx";
+import TeamHuntResults from "../../components/community/TeamHuntResults.tsx";
+
+type TeamTab = "members" | "results";
 
 export default function TeamView() {
     const [, params] =
@@ -20,6 +23,7 @@ export default function TeamView() {
     const [code, setCode] = useState<string>("");
     const {token, currentUser} = useAuthContext();
     const [,setLocation] = useLocation();
+    const [activeTab, setActiveTab] = useState<TeamTab>("members");
 
     useEffect(() => {
         async function loadTeam() {
@@ -98,16 +102,55 @@ export default function TeamView() {
         );
     }
 
+    const isOwner = team.owner.id === currentUser?.id;
+    const isMember = isOwner || team.players?.some((user) => user.id === currentUser?.id);
+
+    const tabClass = (tab: TeamTab) =>
+        `tab h-auto flex-1 rounded-xl py-[11px] text-md font-extrabold uppercase transition-colors ${
+            activeTab === tab ? "bg-primary text-white" : "bg-transparent text-gray-500"
+        }`;
+
     return (
         <div className="flex grow flex-col overflow-y-auto">
-            <div className="mb-8 w-full border-b border-base-300 bg-base-200 px-4 py-8 shadow-sm sm:px-8">
+            <div className="mb-4 w-full border-b border-base-300 bg-base-200 px-4 py-4 shadow-sm sm:px-8">
                 <h1 className="text-center text-3xl font-extrabold uppercase tracking-tight text-base-content">
                     {team.groupName}
                 </h1>
             </div>
 
-            <div className="mx-auto flex w-full flex-col gap-8 px-4 pb-8">
+            <div className="mx-auto flex w-full flex-col gap-8 px-4 pb-4">
                 {crudButtons()}
+
+                {isMember && (
+                    <div className="flex w-full shrink-0 gap-1 rounded-xl bg-grey-custom" role="tablist">
+                        <button
+                            type="button"
+                            role="tab"
+                            aria-selected={activeTab === "members"}
+                            className={tabClass("members")}
+                            onClick={() => setActiveTab("members")}
+                        >
+                            Membres
+                        </button>
+                        <button
+                            type="button"
+                            role="tab"
+                            aria-selected={activeTab === "results"}
+                            className={tabClass("results")}
+                            onClick={() => setActiveTab("results")}
+                        >
+                            Résultats
+                        </button>
+                    </div>
+                )}
+
+                {isMember && activeTab === "results" ? (
+                    <TeamHuntResults
+                        attempts={team.treasureHuntAttempts ?? []}
+                        currentUserId={currentUser?.id}
+                    />
+                ) : (
+                <>
                 <section className="flex flex-col gap-3">
                     <h2 className="text-lg font-extrabold">
                         Propriétaire
@@ -129,6 +172,8 @@ export default function TeamView() {
                         </p>
                     )}
                 </section>
+                </>
+                )}
             </div>
         </div>
     );
