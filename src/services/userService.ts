@@ -1,5 +1,6 @@
 import type { User } from "../types/user";
 import { apiFetch } from "./api";
+import { API_URL, BACK_URL } from "../config";
 
 interface ApiPlatformCollection<T> {
     member?: T[];
@@ -58,9 +59,9 @@ export async function getUser(userId: number, token: string): Promise<User> {
 
 export function getPublicAvatarUrl(avatarName?: string | null): string {
     if (avatarName) {
-        return `http://localhost:8000/uploads/avatars/${avatarName}`;
+        return `${BACK_URL}/uploads/avatars/${avatarName}`;
     }
-    return "http://localhost:8000/img/default_avatar.png"; 
+    return `${BACK_URL}/img/default_avatar.png`; 
 }
 
 export async function getMe(token: string): Promise<User> {
@@ -76,7 +77,6 @@ export async function getMe(token: string): Promise<User> {
     return data;
 }
 
-const API_URL = "http://localhost:8000/api";
 
 export async function setUserAvatar(file: File, token: string): Promise<{avatarName: string}> {
     const formData = new FormData();

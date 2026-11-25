@@ -1,6 +1,6 @@
+import type { Team } from "./team";
 import type { Review } from "./review";
 import type { AnyRiddle, RiddleAttempt } from "./riddle";
-import type { Team } from "./team";
 import type { User } from "./user";
 
 export type HuntStatus = "IN_PROGRESS" | "PAUSED" | "COMPLETED"
@@ -16,15 +16,21 @@ export interface TreasureHuntAttempt {
     status: HuntStatus;
     player?: AttemptPlayer;
     treasureHunt: TreasureHunt;
-    playerGroup?: Team | null;
+    playerGroup?: Pick<Team, "id" | "groupName"> | null;
     riddleAttempts?: RiddleAttempt[];
+}
+
+export interface HuntCreator {
+    id?: number;
+    name: string;
+    owner?: User;
 }
 
 export interface TreasureHunt {
     id: number;
     title: string;
     description: string;
-    createdBy: Team;
+    createdBy: HuntCreator;
     reviews: Review[];
     treasureHuntAttempts: TreasureHuntAttempt[];
     riddles: AnyRiddle[];
