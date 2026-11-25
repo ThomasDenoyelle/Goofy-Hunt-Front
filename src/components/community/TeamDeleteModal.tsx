@@ -6,7 +6,7 @@ export function TeamDeleteModal({groupId, dialogId} : {groupId: string,dialogId:
     const [, setLocation] = useLocation();
     const {token} = useAuthContext();
 
-    const handleDelete = async (e : Event) => {
+    const handleDelete = async (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
         if (!token) return;
         setLocation("/community");

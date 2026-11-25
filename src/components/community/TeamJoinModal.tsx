@@ -8,7 +8,7 @@ export function TeamJoinModal({dialogId} : {dialogId: string}) {
     const {token} = useAuthContext();
     const [, setLocation] = useLocation();
 
-    const handleJoin = async (e : Event) => {
+    const handleJoin = async (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
         if (!code || !token) return;
         const teamData = await joinTeam(code, token);

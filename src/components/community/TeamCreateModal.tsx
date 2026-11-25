@@ -8,7 +8,7 @@ export function TeamCreateModal({dialogId} : {dialogId: string}) {
     const [, setLocation] = useLocation();
     const {token} = useAuthContext();
 
-    const handleCreate = async (e : Event) => {
+    const handleCreate = async (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
         if (!groupName || !token) return;
         const teamData = await addTeam(groupName, token);
