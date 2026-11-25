@@ -1,7 +1,28 @@
 import { useState } from "react";
 import useAuthContext from "../../contexts/useAuthContext";
-import { Link, Redirect, useLocation } from "wouter";
+import { Link, Redirect } from "wouter";
 import { registerUser } from "../../services/userService";
+
+const DEFAULT_ERROR = "Une erreur est survenue lors de l'inscription.";
+
+function getRegisterErrorMessage(error: unknown): string {
+    if (!(error instanceof Error)) return DEFAULT_ERROR;
+
+    const match = error.message.match(/^Erreur API \((\d+)\) : ([\s\S]*)$/);
+    if (!match) return DEFAULT_ERROR;
+
+    try {
+        const body = JSON.parse(match[2]);
+        const violations: { message: string }[] = body.violations ?? [];
+        if (violations.length > 0) {
+            return violations.map((violation) => violation.message).join(" ");
+        }
+    } catch {
+        //
+    }
+
+    return DEFAULT_ERROR;
+}
 
 export default function RegisterView() {
     const [firstNameInput, setFirstNameInput] = useState<string>("");
@@ -9,9 +30,10 @@ export default function RegisterView() {
     const [emailInput, setEmailInput] = useState<string>("");
     const [passwordInput, setPasswordInput] = useState<string>("");
     const [isLoading, setIsLoading] = useState<boolean>(false);
-    
-    const { login, isAuthenticated } = useAuthContext();
-    const [, setLocation] = useLocation();
+    const [error, setError] = useState<string | null>(null);
+    const [registeredEmail, setRegisteredEmail] = useState<string | null>(null);
+
+    const { isAuthenticated } = useAuthContext();
 
     if (isAuthenticated) {
         return <Redirect to="/" replace />;
@@ -20,6 +42,7 @@ export default function RegisterView() {
     async function handleSubmit(event: React.SyntheticEvent): Promise<void> {
         event.preventDefault();
         setIsLoading(true);
+        setError(null);
 
         try {
             await registerUser({
@@ -28,11 +51,10 @@ export default function RegisterView() {
                 email: emailInput,
                 password: passwordInput,
             });
-            await login(emailInput, passwordInput);
-            setLocation("/");
+            setRegisteredEmail(emailInput);
         } catch (error) {
             console.error("Erreur d'inscription", error);
-            alert("Une erreur est survenue lors de l'inscription.");
+            setError(getRegisterErrorMessage(error));
         } finally {
             setIsLoading(false);
         }
@@ -48,7 +70,31 @@ export default function RegisterView() {
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
                     <div className="md:col-span-7 bg-base-100 border-4 border-secondary rounded-3xl p-6 sm:p-10 shadow-sm">
                         
+                        {registeredEmail ? (
+                            <div className="flex flex-col items-center gap-4 text-center">
+                                <i className="fa-solid fa-envelope-circle-check text-5xl text-secondary" aria-hidden="true"></i>
+                                <h2 className="text-2xl font-black">Compte créé !</h2>
+                                <p className="text-base-content/80">
+                                    Un e-mail de confirmation a été envoyé à{" "}
+                                    <strong>{registeredEmail}</strong>. Cliquez sur le lien qu'il contient
+                                    pour activer votre compte, puis connectez-vous.
+                                </p>
+                                <Link
+                                    href="/login"
+                                    className="btn btn-secondary text-secondary-content font-bold text-lg px-12 rounded-full border-none shadow-md h-auto py-3 normal-case"
+                                >
+                                    Se connecter
+                                </Link>
+                            </div>
+                        ) : (
                         <form onSubmit={handleSubmit} className="space-y-6">
+                            {error && (
+                                <div role="alert" className="alert alert-error rounded-xl font-semibold">
+                                    <i className="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+                                    <span>{error}</span>
+                                </div>
+                            )}
+
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-lg font-bold text-secondary mb-1">Prénom</label>
@@ -114,6 +160,7 @@ export default function RegisterView() {
                                 </Link>
                             </div>
                         </form>
+                        )}
 
                     </div>
 
