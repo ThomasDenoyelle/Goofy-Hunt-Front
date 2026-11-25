@@ -4,7 +4,8 @@ import type { TreasureHuntAttempt } from "../types/hunt";
 
 export async function createTreasureHuntAttempt(
     huntId: number,
-    token: string
+    token: string,
+    playerGroupId?: number
 ): Promise<TreasureHuntAttempt> {
     return apiFetch<TreasureHuntAttempt>(
         "/treasure_hunt_attempts",
@@ -12,6 +13,9 @@ export async function createTreasureHuntAttempt(
             method: "POST",
             body: JSON.stringify({
                 treasureHunt: `/api/treasure_hunts/${huntId}`,
+                ...(playerGroupId !== undefined && {
+                    playerGroup: `/api/player_groups/${playerGroupId}`,
+                }),
             }),
         },
         token
