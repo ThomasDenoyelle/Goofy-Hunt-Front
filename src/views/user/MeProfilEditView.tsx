@@ -1,6 +1,11 @@
 import { useState } from "react";
 import useAuthContext from "../../contexts/useAuthContext";
 import { updateUserProfile } from "../../services/userService";
+import ProfileHero from "../../components/user/ProfileHero";
+import { NEUTRAL_BUTTON, PRIMARY_BUTTON } from "../../components/common/buttonStyles";
+
+const INPUT_CLASS =
+    "input h-12 w-full rounded-2xl border-2 border-black bg-cream-custom font-sans text-base font-medium text-black focus:border-secondary focus:outline-none";
 
 export default function MeProfilEditView() {
     const { currentUser, getAvatarUrl, token } = useAuthContext();
@@ -36,85 +41,93 @@ export default function MeProfilEditView() {
     if (!currentUser) return null;
 
     return (
-        <div className="grow flex flex-col">
-            <div className="w-full bg-base-200 border-b border-base-300 py-4 px-4 sm:px-8 mb-8 shadow-sm">
-                <h1 className="text-2xl font-extrabold tracking-tight text-base-content text-center uppercase">
-                    Modification de votre Platypus Profil
-                </h1>
-            </div>
+        <main className="min-h-0 w-full flex-1 overflow-y-auto px-[18px] py-[18px] text-black">
+            <div className="mx-auto flex w-full max-w-md flex-col gap-5">
+                <button
+                    type="button"
+                    className="btn btn-ghost btn-sm self-start px-0 gap-2 font-extrabold"
+                    onClick={() => window.history.back()}
+                >
+                    <i className="fa-solid fa-arrow-left"></i>
+                    Retour
+                </button>
 
-            <div className="hero">
-                <div className="hero-content flex-col lg:flex-row-reverse gap-6 sm:gap-12 w-full max-w-5xl px-4 lg:py-16 py-4">
+                <h1 className="-mt-2 text-5xl">Modifier mon profil</h1>
 
-                    <div className="flex justify-center items-center">
-                        <div className="avatar">
-                            <div className="w-56 sm:w-72 aspect-square rounded-full shadow-lg overflow-hidden ring-2 ring-primary ring-offset-2 ring-offset-base-100">
-                                <img
-                                    className="w-full h-full object-cover"
-                                    alt={`Avatar de ${currentUser.firstname}`}
-                                    src={getAvatarUrl()}
-                                />
-                            </div>
+                <ProfileHero
+                    avatarUrl={getAvatarUrl()}
+                    firstname={firstnameInput || currentUser.firstname}
+                    lastname={lastnameInput || currentUser.lastname}
+                />
+
+                <section className="card rounded-[18px] border-[3px] border-black bg-base-100">
+                    <form id="user-edit-form" onSubmit={handleSubmit} className="card-body gap-4 p-4">
+                        <div className="flex flex-col gap-1.5">
+                            <label htmlFor="edit_firstname" className="text-sm font-bold">Prénom</label>
+                            <input
+                                id="edit_firstname"
+                                type="text"
+                                required
+                                value={firstnameInput}
+                                onChange={(e) => setFirstnameInput(e.target.value)}
+                                className={INPUT_CLASS}
+                            />
                         </div>
-                    </div>
 
-                    <div className="w-full max-w-xl bg-base-100 border-2 border-base-300 rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col">
-                        <form id="user-edit-form" onSubmit={handleSubmit} className="space-y-4 gap-2 flex flex-col">
-                            <div>
-                                <label className="block text-lg font-bold text-secondary mb-1">Prénom</label>
-                                <input
-                                    type="text"
-                                    required
-                                    value={firstnameInput}
-                                    onChange={(e) => setFirstnameInput(e.target.value)}
-                                    className="w-full bg-base-200 border-2 border-secondary/60 rounded-xl px-4 py-2.5 text-base-content focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition"
-                                />
-                            </div>
+                        <div className="flex flex-col gap-1.5">
+                            <label htmlFor="edit_lastname" className="text-sm font-bold">Nom</label>
+                            <input
+                                id="edit_lastname"
+                                type="text"
+                                required
+                                value={lastnameInput}
+                                onChange={(e) => setLastnameInput(e.target.value)}
+                                className={INPUT_CLASS}
+                            />
+                        </div>
 
-                            <div>
-                                <label className="block text-lg font-bold text-secondary mb-1">Nom</label>
-                                <input
-                                    type="text"
-                                    required
-                                    value={lastnameInput}
-                                    onChange={(e) => setLastnameInput(e.target.value)}
-                                    className="w-full bg-base-200 border-2 border-secondary/60 rounded-xl px-4 py-2.5 text-base-content focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition"
-                                />
-                            </div>
+                        <div className="flex flex-col gap-1.5">
+                            <label htmlFor="edit_email" className="text-sm font-bold">Email</label>
+                            <input
+                                id="edit_email"
+                                type="email"
+                                required
+                                value={emailInput}
+                                onChange={(e) => setEmailInput(e.target.value)}
+                                className={INPUT_CLASS}
+                            />
+                        </div>
+                    </form>
+                </section>
 
-                            <div>
-                                <label className="block text-lg font-bold text-secondary mb-1">Email</label>
-                                <input
-                                    type="email"
-                                    required
-                                    value={emailInput}
-                                    onChange={(e) => setEmailInput(e.target.value)}
-                                    className="w-full bg-base-200 border-2 border-secondary/60 rounded-xl px-4 py-2.5 text-base-content focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition"
-                                />
-                            </div>
-                        </form>
-                    </div>
-
+                <div className="flex flex-col gap-3 pb-4">
+                    <button
+                        type="submit"
+                        form="user-edit-form"
+                        disabled={isLoading}
+                        className={PRIMARY_BUTTON}
+                    >
+                        {isLoading ? (
+                            <>
+                                <span className="loading loading-spinner loading-sm"></span>
+                                Enregistrement...
+                            </>
+                        ) : (
+                            <>
+                                <i className="fa-solid fa-check"></i>
+                                Enregistrer
+                            </>
+                        )}
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => window.history.back()}
+                        className={NEUTRAL_BUTTON}
+                    >
+                        Annuler
+                    </button>
                 </div>
             </div>
-
-            <div className="flex justify-center items-center gap-4 pt-4 pb-8 px-4">
-                <button 
-                    type="button"
-                    onClick={() => window.history.back()} 
-                    className="btn btn-ghost btn-lg border border-black rounded-xl sm:text-2xl px-8"
-                >
-                    ANNULER
-                </button>
-                <button
-                    type="submit"
-                    form="user-edit-form"
-                    disabled={isLoading}
-                    className="btn btn-primary btn-lg font-bold border border-black rounded-xl sm:text-2xl px-8 disabled:opacity-50"
-                >
-                    {isLoading ? "ENREGISTREMENT..." : "ENREGISTRER"}
-                </button>
-            </div>
-        </div>
+        </main>
     );
 }

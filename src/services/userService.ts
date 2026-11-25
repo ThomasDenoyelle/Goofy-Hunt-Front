@@ -1,17 +1,33 @@
 import type { User } from "../types/user";
 import { apiFetch } from "./api";
-
-interface ApiPlatformCollection<T> {
-    member?: T[];
-    "hydra:member"?: T[];
-}
+import { fetchPage } from "./pagination";
+import type { ApiPlatformCollection, PaginatedResult } from "./pagination";
+import type { SortDirection } from "../types/hunt";
 
 export async function getUsers(): Promise<User[]> {
     const data = await apiFetch<ApiPlatformCollection<User>>(
         "/users"
     )
-    
+
     return data.member ?? data["hydra:member"] ?? []
+}
+
+/**
+ * Une page d'utilisateurs, paginée par l'API.
+ * La recherche porte sur le prénom OU le nom (paramètre "search" côté back).
+ */
+export async function getUsersPage(
+    page: number,
+    search?: string,
+    order: SortDirection = "asc"
+): Promise<PaginatedResult<User>> {
+    const params = new URLSearchParams({ page: String(page), order });
+
+    if (search) {
+        params.set("search", search);
+    }
+
+    return fetchPage<User>("/users", params);
 }
 
 export async function registerUser({
@@ -25,7 +41,7 @@ export async function registerUser({
     firstname: string;
     lastname: string;
 }): Promise<User> {
-    
+
     const data = await apiFetch<User>(
         "/users",
         {
@@ -60,7 +76,7 @@ export function getPublicAvatarUrl(avatarName?: string | null): string {
     if (avatarName) {
         return `http://localhost:8000/uploads/avatars/${avatarName}`;
     }
-    return "http://localhost:8000/img/default_avatar.png"; 
+    return "http://localhost:8000/img/default_avatar.svg";
 }
 
 export async function getMe(token: string): Promise<User> {
@@ -70,9 +86,9 @@ export async function getMe(token: string): Promise<User> {
             "Authorization": `Bearer ${token}`
         }
         }
-        
+
     )
-    
+
     return data;
 }
 
@@ -111,8 +127,8 @@ export async function deleteUserAvatar(token: string): Promise<void> {
 }
 
 export async function updateUserProfile(
-    userId: number, 
-    data: { firstname: string; lastname: string; email: string }, 
+    userId: number,
+    data: { firstname: string; lastname: string; email: string },
     token: string
 ): Promise<User> {
     const response = await fetch(`${API_URL}/users/${userId}`, {
