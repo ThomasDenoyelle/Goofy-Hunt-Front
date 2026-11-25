@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import type { TreasureHunt, TreasureHuntAttempt } from "../../types/hunt";
+import type { HuntSort, TreasureHunt, TreasureHuntAttempt } from "../../types/hunt";
 import TreasureHuntList from "../../components/hunt/TreasureHuntList";
 import TreasureHuntAttemptList from "../../components/hunt/TreasureHuntAttemptList";
+import HuntSortControl from "../../components/hunt/HuntSortControl";
 import Pagination from "../../components/common/Pagination";
 import {
+    compareHunts,
     getHuntsPage,
     getHuntAttemptsPage,
 } from "../../services/treasureHuntService";
@@ -13,6 +15,8 @@ import Loading from "../../components/Loading";
 type HuntTab = "ALL" | "IN_PROGRESS" | "COMPLETED";
 
 const SEARCH_DEBOUNCE_MS = 300;
+
+const DEFAULT_SORT: HuntSort = { field: "createdAt", direction: "desc" };
 
 export default function TreasureHuntListView() {
     const [activeTab, setActiveTab] = useState<HuntTab>("ALL");
@@ -26,6 +30,8 @@ export default function TreasureHuntListView() {
 
     const [search, setSearch] = useState("");
     const [debouncedSearch, setDebouncedSearch] = useState("");
+
+    const [sort, setSort] = useState<HuntSort>(DEFAULT_SORT);
 
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
@@ -42,6 +48,7 @@ export default function TreasureHuntListView() {
 
     useEffect(() => {
         let cancelled = false;
+        const currentSort: HuntSort = { field: sort.field, direction: sort.direction };
 
         async function loadData() {
             try {
@@ -49,7 +56,7 @@ export default function TreasureHuntListView() {
                 setError(null);
 
                 if (activeTab === "ALL") {
-                    const result = await getHuntsPage(page, debouncedSearch);
+                    const result = await getHuntsPage(page, debouncedSearch, currentSort);
 
                     if (cancelled) return;
 
@@ -61,6 +68,7 @@ export default function TreasureHuntListView() {
                         page,
                         playerId: currentUser.id,
                         search: debouncedSearch,
+                        sort: currentSort,
                         token: token ?? undefined,
                     };
 
@@ -73,7 +81,11 @@ export default function TreasureHuntListView() {
 
                     if (cancelled) return;
 
-                    setHuntAttempts(result.flatMap((response) => response.items));
+                    setHuntAttempts(
+                        result
+                            .flatMap((response) => response.items)
+                            .sort((a, b) => compareHunts(a.treasureHunt, b.treasureHunt, currentSort))
+                    );
                     setHunts([]);
                     setTotalPages(Math.max(...result.map((response) => response.totalPages)));
                 }
@@ -97,7 +109,7 @@ export default function TreasureHuntListView() {
         return () => {
             cancelled = true;
         };
-    }, [activeTab, page, debouncedSearch, currentUser.id, token]);
+    }, [activeTab, page, debouncedSearch, sort.field, sort.direction, currentUser.id, token]);
 
     const isEmpty =
         activeTab === "ALL"
@@ -107,6 +119,12 @@ export default function TreasureHuntListView() {
     function handleTabChange(tab: HuntTab) {
         setActiveTab(tab);
         setPage(1);
+    }
+
+    function handleSortChange(newSort: HuntSort) {
+        setSort(newSort);
+        setPage(1);
+        listRef.current?.scrollTo({ top: 0 });
     }
 
     function goToPage(newPage: number) {
@@ -162,7 +180,7 @@ export default function TreasureHuntListView() {
 
             </div>
 
-            <div className="input input-bordered mb-5 flex w-full items-center gap-3 rounded-[14px] bg-base-200 shrink-0">
+            <div className="input input-bordered mb-2 flex w-full items-center gap-3 rounded-[14px] bg-base-200 shrink-0">
                 <i className="fa-solid fa-magnifying-glass text-sm text-[#888]"></i>
 
                 <input
@@ -191,6 +209,10 @@ export default function TreasureHuntListView() {
                         <i className="fa-solid fa-xmark"></i>
                     </button>
                 )}
+            </div>
+
+            <div className="mb-3">
+                <HuntSortControl sort={sort} onChange={handleSortChange} />
             </div>
 
             {/* LISTE */}

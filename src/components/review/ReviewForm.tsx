@@ -3,6 +3,7 @@ import { useState } from "react";
 import useAuthContext from "../../contexts/useAuthContext";
 import { createReview, updateReview } from "../../services/reviewService";
 import type { Review } from "../../types/review";
+import { STAR_VALUES, formatRating, starIconClass } from "./ratingUtils";
 
 const MAX_COMMENT_LENGTH = 500;
 const RATING_LABELS = ["Décevant", "Moyen", "Sympa", "Très bien", "Génial !"];
@@ -41,7 +42,7 @@ export default function ReviewForm({
         }
 
         if (rating === 0) {
-            setFormError("Choisissez une note entre 1 et 5 étoiles.");
+            setFormError("Choisissez une note entre une demi-étoile et 5 étoiles.");
             return;
         }
 
@@ -85,36 +86,44 @@ export default function ReviewForm({
                     className="flex justify-center gap-2"
                     onMouseLeave={() => setHoveredRating(0)}
                 >
-                    {[1, 2, 3, 4, 5].map((value) => {
-                        const isActive = value <= displayedRating;
+                    {STAR_VALUES.map((star) => (
+                        <span
+                            key={star}
+                            className="relative text-4xl transition-transform duration-100 hover:scale-110"
+                        >
+                            <i
+                                aria-hidden="true"
+                                className={`${starIconClass(star, displayedRating)} ${
+                                    displayedRating >= star - 0.5
+                                        ? "text-orange-custom"
+                                        : "text-black/40"
+                                }`}
+                            />
 
-                        return (
-                            <button
-                                key={value}
-                                type="button"
-                                role="radio"
-                                aria-checked={rating === value}
-                                aria-label={`${value} étoile${value > 1 ? "s" : ""}`}
-                                className="text-4xl transition-transform duration-100 hover:scale-110 active:scale-90"
-                                onClick={() => setRating(value)}
-                                onMouseEnter={() => setHoveredRating(value)}
-                                onFocus={() => setHoveredRating(value)}
-                                onBlur={() => setHoveredRating(0)}
-                            >
-                                <i
-                                    className={`fa-star ${
-                                        isActive
-                                            ? "fa-solid text-orange-custom"
-                                            : "fa-regular text-black/40"
+                            {[star - 0.5, star].map((value) => (
+                                <button
+                                    key={value}
+                                    type="button"
+                                    role="radio"
+                                    aria-checked={rating === value}
+                                    aria-label={`${formatRating(value)} étoile${value > 1 ? "s" : ""}`}
+                                    className={`absolute inset-y-0 w-1/2 cursor-pointer ${
+                                        value === star ? "right-0" : "left-0"
                                     }`}
+                                    onClick={() => setRating(value)}
+                                    onMouseEnter={() => setHoveredRating(value)}
+                                    onFocus={() => setHoveredRating(value)}
+                                    onBlur={() => setHoveredRating(0)}
                                 />
-                            </button>
-                        );
-                    })}
+                            ))}
+                        </span>
+                    ))}
                 </div>
 
                 <p className="mt-2 h-5 text-sm font-bold">
-                    {displayedRating > 0 ? RATING_LABELS[displayedRating - 1] : ""}
+                    {displayedRating > 0
+                        ? `${formatRating(displayedRating)} / 5 · ${RATING_LABELS[Math.ceil(displayedRating) - 1]}`
+                        : ""}
                 </p>
             </div>
 
@@ -133,7 +142,7 @@ export default function ReviewForm({
                     rows={5}
                     maxLength={MAX_COMMENT_LENGTH}
                     placeholder="Énigmes, ambiance, difficulté… racontez votre expérience !"
-                    className="w-full resize-none rounded-2xl border-2 border-black bg-cream-custom px-4 py-3 text-sm font-bold placeholder:text-black/40 focus:outline-none focus:ring-2 focus:ring-secondary"
+                    className="w-full resize-none rounded-2xl border-2 border-black bg-cream-custom px-4 py-3 font-sans text-base font-medium placeholder:text-black/40 focus:outline-none focus:ring-2 focus:ring-secondary"
                     value={comment}
                     onChange={(event) => setComment(event.target.value)}
                 />

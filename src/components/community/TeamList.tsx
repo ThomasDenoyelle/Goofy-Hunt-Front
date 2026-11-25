@@ -7,7 +7,7 @@ interface TeamListProps{
 
 export default function TeamList({ teams }: TeamListProps) {
     return (
-        <div className="flex flex-col gap-3 flex-1 min-h-0 overflow-y-auto">
+        <div className="flex flex-col w-full gap-3">
             {
                 teams.length > 0 ? (
                 teams.map((team) => (

@@ -22,9 +22,9 @@ export default function UserCard({ user }: UserCardProps) {
             </div>
 
             <div className="card-body min-w-0 flex-1 gap-0 p-0 pl-[13px]">
-                <h3 className="truncate text-[14px] font-extrabold">
+                <p className="truncate font-sans text-base font-bold">
                     {user.firstname} {user.lastname}
-                </h3>
+                </p>
             </div>
 
             <i className="fa-solid fa-chevron-right shrink-0 text-[12px] text-[#888]"></i>

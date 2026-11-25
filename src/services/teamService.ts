@@ -1,17 +1,29 @@
 import type { Team } from "../types/team";
 import { apiFetch } from "./api";
-
-interface ApiPlatformCollection<T> {
-    member?: T[];
-    "hydra:member"?: T[];
-}
+import { fetchPage } from "./pagination";
+import type { ApiPlatformCollection, PaginatedResult } from "./pagination";
+import type { SortDirection } from "../types/hunt";
 
 export async function getTeams(): Promise<Team[]> {
     const data = await apiFetch<ApiPlatformCollection<Team>>(
         "/player_groups"
     )
-    
+
     return data.member ?? data["hydra:member"] ?? []
+}
+
+export async function getTeamsPage(
+    page: number,
+    search?: string,
+    order: SortDirection = "asc"
+): Promise<PaginatedResult<Team>> {
+    const params = new URLSearchParams({ page: String(page), order });
+
+    if (search) {
+        params.set("groupName", search);
+    }
+
+    return fetchPage<Team>("/player_groups", params);
 }
 
 export async function getTeamsUserMemberOf(token: string): Promise<Team[]> {
