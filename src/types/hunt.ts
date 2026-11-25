@@ -16,6 +16,7 @@ export interface TreasureHuntAttempt {
     status: HuntStatus;
     player?: AttemptPlayer;
     treasureHunt: TreasureHunt;
+    playerGroup?: Team | null;
     riddleAttempts?: RiddleAttempt[];
 }
 
