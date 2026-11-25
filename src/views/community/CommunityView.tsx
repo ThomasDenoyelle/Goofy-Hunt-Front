@@ -22,7 +22,7 @@ export default function CommunityView() {
         useState<CommunityTab>("teams");
     const [teamTab, setTeamTab] = useState<TeamTab>("global");
 
-    const { currentUser, token } = useAuthContext();
+    const { token } = useAuthContext();
 
     const [users, setUsers] = useState<User[]>([]);
     const [teams, setTeams] = useState<Team[]>([]);

@@ -237,11 +237,14 @@ export default function GameplayView() {
         );
     }
 
-    if (error || !hunt || !attempt) {
+    if (error || !hunt || !attempt || !currentRiddle) {
         return (
             <div className="flex flex-1 flex-col items-center justify-center gap-4">
                 <p className="font-bold text-error">
-                    {error ?? "Partie introuvable."}
+                    {error ??
+                        (hunt && attempt
+                            ? "Cette chasse ne contient aucune énigme."
+                            : "Partie introuvable.")}
                 </p>
 
                 <button
