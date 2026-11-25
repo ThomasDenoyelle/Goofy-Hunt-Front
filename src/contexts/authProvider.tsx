@@ -28,7 +28,14 @@ export default function AuthProvider({children}: AuthProviderProps) {
         })
 
         if (!response.ok){
-            throw new Error("Incorrect login informations");
+            const data = await response.json().catch(() => null);
+            const message: string | undefined = data?.message;
+
+            throw new Error(
+                message && message !== "Invalid credentials."
+                    ? message
+                    : "Mauvais login ou mot de passe !"
+            );
         }
 
         const data = await response.json();

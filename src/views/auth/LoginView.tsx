@@ -7,6 +7,7 @@ export default function LoginView() {
     const [emailInput, setEmailInput] = useState<string>("");
     const [passwordInput, setPasswordInput] = useState<string>("");
     const [isLoading, setIsLoading] = useState<boolean>(false);
+    const [error, setError] = useState<string | null>(null);
     const {login, isAuthenticated} = useAuthContext();
     const [, setLocation] = useLocation();
 
@@ -17,13 +18,18 @@ export default function LoginView() {
     async function handleSubmit(event: React.SyntheticEvent): Promise<void> {
         event.preventDefault();
         setIsLoading(true);
+        setError(null);
 
         try {
             await login(emailInput, passwordInput);
             setLocation("/");
         } catch (error) {
             console.error("Erreur de connexion", error);
-            alert("Mauvais login ou mot de passe !");
+            setError(
+                error instanceof Error
+                    ? error.message
+                    : "Mauvais login ou mot de passe !"
+            );
         } finally {
             setIsLoading(false);
         }
@@ -44,6 +50,13 @@ export default function LoginView() {
                           <div className="text-sm font-semibold text-base-content/80">
                                 Connecté en tant que, 
                                 <a href="" className="text-secondary underline hover:opacity-80">Déconnexion</a>
+                            </div>
+                        )}
+
+                        {error && (
+                            <div role="alert" className="alert alert-error rounded-xl font-semibold">
+                                <i className="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+                                <span>{error}</span>
                             </div>
                         )}
 
