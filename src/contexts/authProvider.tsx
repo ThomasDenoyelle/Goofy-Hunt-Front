@@ -4,8 +4,8 @@ import type { iAuthContext } from "../types/auth";
 import { AuthContext } from "./useAuthContext";
 import type { User } from "../types/user";
 import { getMe } from "../services/userService";
+import { BACK_URL } from "../config";
 
-const API_URL = "http://localhost:8000";
 
 interface AuthProviderProps {
     children: React.ReactNode
@@ -18,7 +18,7 @@ export default function AuthProvider({children}: AuthProviderProps) {
     const isAuthenticated = token != null && currentUser !== null;
 
     const login = async (emailInput: string, passwordInput: string) => {
-        const response = await fetch(`${API_URL}/auth`, {
+        const response = await fetch(`${BACK_URL}/auth`, {
             body: JSON.stringify({ email: emailInput, password: passwordInput }),
             headers: {
                 "Content-Type": "application/json",
@@ -51,7 +51,7 @@ export default function AuthProvider({children}: AuthProviderProps) {
 
     const logout = async () => {
         try{
-            await fetch(`${API_URL}/auth/logout`, {
+            await fetch(`${BACK_URL}/auth/logout`, {
                 headers: {
                     "Content-Type": "application/json",
                 },
@@ -68,9 +68,9 @@ export default function AuthProvider({children}: AuthProviderProps) {
 
     const getAvatarUrl = () => {
         if (currentUser?.avatarName) {
-            return `${API_URL}/uploads/avatars/${currentUser.avatarName}`;
+            return `${BACK_URL}/uploads/avatars/${currentUser.avatarName}`;
         }
-        return `${API_URL}/img/default_avatar.png`;
+        return `${BACK_URL}/img/default_avatar.png`;
     };
 
     const contextValue: iAuthContext = {
@@ -87,7 +87,7 @@ export default function AuthProvider({children}: AuthProviderProps) {
         const refreshToken = async () => {
             try{
                 setIsLoading(true);
-                const response = await fetch(`${API_URL}/auth/refresh`, {
+                const response = await fetch(`${BACK_URL}/auth/refresh`, {
                     headers: {
                         "Content-Type": "application/json",
                     },
