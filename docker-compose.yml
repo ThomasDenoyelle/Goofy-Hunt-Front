@@ -3,6 +3,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      target: front_dev
     container_name: sae5-01-front
     ports:
       - "5173:5173"
