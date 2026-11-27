@@ -89,3 +89,11 @@ Once authenticated, players have access to the following features:
     * Solve riddles directly on your device, including native camera scanning for QR code riddles (`html5-qrcode`).
     * **Controlled Pausing:** Active hunt sessions can **only** be paused immediately after submitting a correct answer to a riddle.
     * **Anti-Cheat Limit:** To preserve leaderboard integrity and prevent time manipulation, each player is strictly limited to a single participation attempt per treasure hunt.
+
+## Link for the production application
+
+**Back** : http://10.31.32.65:8000
+
+**Front** : http://10.31.32.65
+
+**Mailpit** (pour le mail de vérification) : http://10.31.32.65:8025
