@@ -5,7 +5,7 @@ import { AuthContext } from "./useAuthContext";
 import type { User } from "../types/user";
 import { getMe } from "../services/userService";
 
-const API_URL = "http://localhost:8000";
+import { BACK_URL as API_URL } from "../config";
 
 async function clearRefreshTokenCookie(): Promise<void> {
     await fetch(`${API_URL}/auth/logout`, {

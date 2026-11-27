@@ -1,16 +1,16 @@
+import { BACK_URL } from "../../config";
 
 interface PlacePhotoProps {
     photoName: string | null;
 }
 
-const API_URL = "http://localhost:8000";
 
 export default function PlacePhoto({ photoName }: PlacePhotoProps) {
     if (!photoName) {
         return null;
     }
 
-    const imageUrl = `${API_URL.replace(/\/$/, "")}/uploads/riddlePhotos/${encodeURIComponent(photoName)}`;
+    const imageUrl = `${BACK_URL}/uploads/riddlePhotos/${encodeURIComponent(photoName)}`;
 
     return (
         <div className="mt-4">
